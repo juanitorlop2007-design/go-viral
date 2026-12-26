@@ -1,0 +1,3452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Go Viral! B1 Speaking Challenge</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter & Space Grotesk fonts for a modern social-media vibe -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              pink: '#E11D48',
+              violet: '#7C3AED',
+              cyan: '#0891B2',
+              dark: '#0F172A',
+              surface: '#1E293B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Strong, accessible focus ring for keyboard users */
+    :focus-visible {
+      outline: 3px solid #FACC15 !important;
+      outline-offset: 3px !important;
+    }
+
+    /* Smooth screen transition */
+    .screen-enter {
+      animation: fadeSlideIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Tactile button press effect */
+    .btn-pop:active {
+      transform: scale(0.97);
+    }
+
+    /* Selected avatar ring */
+    .avatar-option[aria-checked="true"] {
+      background-color: #FEF08A;
+      border-color: #0F172A;
+      box-shadow: 0 0 0 4px #7C3AED;
+      transform: scale(1.06);
+    }
+
+    /* Pulsing recording dot */
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.2); }
+    }
+    .recording-dot {
+      animation: pulseDot 1s ease-in-out infinite;
+    }
+
+    /* Selected self-check option ring */
+    .check-opt-btn[aria-pressed="true"].opt-yes {
+      background-color: #10B981;
+      border-color: #6EE7B7;
+      color: #022C22;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35);
+    }
+    .check-opt-btn[aria-pressed="true"].opt-abit {
+      background-color: #FACC15;
+      border-color: #FEF08A;
+      color: #0F172A;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.35);
+    }
+    .check-opt-btn[aria-pressed="true"].opt-notyet {
+      background-color: #F43F5E;
+      border-color: #FDA4AF;
+      color: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.35);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-white min-h-screen flex flex-col antialiased selection:bg-pink-500 selection:text-white">
+
+  <!-- Screen reader live region for accessible feedback -->
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- PERSISTENT TOP PROFILE HEADER (Visible on all screens) -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md border-b-2 border-slate-800 shadow-lg">
+    <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <!-- User profile: Avatar + Username -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div
+          id="header-avatar"
+          class="w-11 h-11 rounded-full bg-gradient-to-tr from-pink-500 via-purple-500 to-cyan-400 p-0.5 flex items-center justify-center shrink-0"
+          aria-hidden="true"
+        >
+          <div class="w-full h-full rounded-full bg-slate-900 flex items-center justify-center text-2xl">
+            <span id="header-avatar-emoji">😎</span>
+          </div>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 leading-none mb-0.5">Creator</p>
+          <p id="header-username" class="text-base sm:text-lg font-extrabold text-white truncate">
+            @new_creator
+          </p>
+        </div>
+      </div>
+
+      <!-- Follower Counter -->
+      <div
+        class="flex items-center gap-2 bg-slate-800 border-2 border-slate-700 px-3.5 py-1.5 rounded-full shrink-0"
+        aria-label="Followers count"
+      >
+        <span class="text-lg" aria-hidden="true">👥</span>
+        <div class="text-right leading-tight">
+          <span id="header-followers" class="font-display text-lg font-bold text-yellow-300 tabular-nums">0</span>
+          <span class="text-xs font-bold text-slate-300 ml-1 hidden sm:inline">followers</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Examiner Voice Selector Bar -->
+    <div class="border-t border-slate-800 bg-slate-950/60">
+      <div class="max-w-xl mx-auto px-4 py-2 flex flex-wrap items-center gap-2">
+        <label for="voice-select" class="text-xs font-extrabold uppercase tracking-wider text-cyan-300 shrink-0 flex items-center gap-1">
+          <span aria-hidden="true">🎧</span> Examiner voice
+        </label>
+        <select
+          id="voice-select"
+          class="flex-1 min-w-[160px] bg-slate-800 border border-slate-600 focus:border-yellow-300 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-white cursor-pointer"
+          aria-label="Choose examiner voice"
+        >
+          <option value="">Loading English voices...</option>
+        </select>
+        <button
+          id="btn-test-voice"
+          type="button"
+          class="btn-pop shrink-0 bg-violet-600 hover:bg-violet-500 border border-violet-400 text-white text-xs sm:text-sm font-bold px-3 py-1.5 rounded-xl transition-all cursor-pointer"
+        >
+          🔊 Test voice
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="flex-1 w-full max-w-xl mx-auto px-4 py-6 sm:py-8 flex flex-col">
+
+    <!-- ====================================================== -->
+    <!-- SCREEN 1: START (Username, Avatar, Mode)               -->
+    <!-- ====================================================== -->
+    <section id="screen-start" class="screen-enter flex flex-col gap-6" aria-labelledby="start-heading">
+      <!-- Hero Banner -->
+      <div class="text-center bg-gradient-to-br from-pink-600 via-violet-600 to-indigo-700 rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-white/15">
+        <span class="inline-block bg-yellow-300 text-slate-950 font-extrabold text-xs sm:text-sm uppercase tracking-wider px-3 py-1 rounded-full mb-3">
+          B1 Speaking Challenge
+        </span>
+        <h1 id="start-heading" class="font-display text-4xl sm:text-5xl font-bold tracking-tight text-white mb-2">
+          Go Viral! 🚀
+        </h1>
+        <p class="text-base sm:text-lg text-white/95 font-medium max-w-md mx-auto">
+          Speak in English, complete the 4 missions, and grow your channel!
+        </p>
+      </div>
+
+      <!-- Browser / Voice Tip -->
+      <div class="bg-slate-900 border border-cyan-500/50 rounded-2xl px-4 py-3 flex items-start gap-2.5 text-sm text-cyan-100 shadow">
+        <span class="text-lg shrink-0 leading-none" aria-hidden="true">🎧</span>
+        <p>
+          <strong class="text-cyan-300">Tip:</strong> for the best examiner voice, use Chrome, Edge or Firefox and choose a voice in <strong class="text-white">'Examiner voice'</strong>.
+        </p>
+      </div>
+
+      <!-- Setup Card -->
+      <div class="bg-slate-900 border-2 border-slate-800 rounded-3xl p-5 sm:p-6 flex flex-col gap-6 shadow-xl">
+        <!-- Step 1: Username -->
+        <div>
+          <label for="username-input" class="block text-lg font-bold text-white mb-1">
+            1. Choose a username
+          </label>
+          <p id="username-hint" class="text-sm text-slate-300 mb-3">
+            Use a fake nickname. Do not use your real name!
+          </p>
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-xl font-bold text-pink-400" aria-hidden="true">@</span>
+            <input
+              id="username-input"
+              type="text"
+              maxlength="18"
+              autocomplete="off"
+              aria-describedby="username-hint username-error"
+              placeholder="e.g. cool_vibes_b1"
+              class="w-full bg-slate-800 border-2 border-slate-600 focus:border-yellow-300 rounded-2xl py-3.5 pl-10 pr-4 text-lg font-semibold text-white placeholder-slate-400 transition-colors"
+            />
+          </div>
+          <!-- Accessible inline error message (replaces alert) -->
+          <p id="username-error" role="alert" class="hidden mt-2 text-sm font-bold text-yellow-300 bg-rose-950 border border-rose-500 rounded-xl px-3 py-2">
+            Please write a username before you start!
+          </p>
+        </div>
+
+        <!-- Step 2: Avatar Picker (6 options) -->
+        <fieldset>
+          <legend class="text-lg font-bold text-white mb-3">
+            2. Pick your avatar
+          </legend>
+          <div id="avatar-grid" role="radiogroup" aria-label="Choose one of 6 avatars" class="grid grid-cols-3 sm:grid-cols-6 gap-3">
+            <button type="button" role="radio" aria-checked="true" aria-label="Cool sunglasses avatar" data-emoji="😎" class="avatar-option btn-pop h-16 rounded-2xl bg-slate-800 border-2 border-slate-600 text-3xl flex items-center justify-center transition-all cursor-pointer">
+              <span aria-hidden="true">😎</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" aria-label="Star creator avatar" data-emoji="🤩" class="avatar-option btn-pop h-16 rounded-2xl bg-slate-800 border-2 border-slate-600 text-3xl flex items-center justify-center transition-all cursor-pointer">
+              <span aria-hidden="true">🤩</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" aria-label="Fox avatar" data-emoji="🦊" class="avatar-option btn-pop h-16 rounded-2xl bg-slate-800 border-2 border-slate-600 text-3xl flex items-center justify-center transition-all cursor-pointer">
+              <span aria-hidden="true">🦊</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" aria-label="Cat avatar" data-emoji="🐱" class="avatar-option btn-pop h-16 rounded-2xl bg-slate-800 border-2 border-slate-600 text-3xl flex items-center justify-center transition-all cursor-pointer">
+              <span aria-hidden="true">🐱</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" aria-label="Robot avatar" data-emoji="🤖" class="avatar-option btn-pop h-16 rounded-2xl bg-slate-800 border-2 border-slate-600 text-3xl flex items-center justify-center transition-all cursor-pointer">
+              <span aria-hidden="true">🤖</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" aria-label="Fire avatar" data-emoji="🔥" class="avatar-option btn-pop h-16 rounded-2xl bg-slate-800 border-2 border-slate-600 text-3xl flex items-center justify-center transition-all cursor-pointer">
+              <span aria-hidden="true">🔥</span>
+            </button>
+          </div>
+        </fieldset>
+
+        <!-- Step 3: Mode Selection -->
+        <div>
+          <p class="text-lg font-bold text-white mb-3">
+            3. Choose your mode
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              id="btn-exam-mode"
+              type="button"
+              class="btn-pop flex flex-col items-start text-left p-4 rounded-2xl bg-pink-600 hover:bg-pink-500 border-2 border-pink-400 text-white shadow-lg transition-all cursor-pointer"
+            >
+              <span class="text-2xl mb-1" aria-hidden="true">🎬</span>
+              <span class="text-xl font-extrabold">Exam mode</span>
+              <span class="text-sm text-white/90 font-medium mt-1">All 4 parts in order, just like the real exam.</span>
+            </button>
+
+            <button
+              id="btn-practice-mode"
+              type="button"
+              class="btn-pop flex flex-col items-start text-left p-4 rounded-2xl bg-cyan-600 hover:bg-cyan-500 border-2 border-cyan-400 text-white shadow-lg transition-all cursor-pointer"
+            >
+              <span class="text-2xl mb-1" aria-hidden="true">🎯</span>
+              <span class="text-xl font-extrabold">Practice mode</span>
+              <span class="text-sm text-white/90 font-medium mt-1">Choose one part to practise anytime.</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Practice Mode Mission Picker -->
+      <div id="practice-picker" class="hidden bg-slate-900 border-2 border-cyan-500 rounded-3xl p-5 sm:p-6 shadow-xl screen-enter" aria-labelledby="practice-picker-heading">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <h2 id="practice-picker-heading" class="text-xl font-extrabold text-white">
+            Pick a mission to practise
+          </h2>
+          <button id="btn-close-picker" type="button" class="text-sm font-bold text-slate-300 hover:text-white underline px-2 py-1 cursor-pointer">
+            Close
+          </button>
+        </div>
+        <div id="mission-buttons-container" class="grid grid-cols-1 gap-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- SCREEN 2: MISSION & PREPARATION                        -->
+    <!-- ====================================================== -->
+    <section id="screen-mission" class="hidden flex-col gap-6" aria-labelledby="mission-title">
+      <!-- Mode & Progress Pill -->
+      <div class="flex items-center justify-between gap-2">
+        <span id="mission-mode-badge" class="inline-flex items-center gap-1.5 bg-slate-800 border border-slate-600 text-yellow-300 font-bold text-sm px-3 py-1 rounded-full">
+          Exam mode • Part 1 of 4
+        </span>
+        <button id="btn-back-to-start-2" type="button" class="text-sm font-bold text-slate-300 hover:text-white underline px-2 py-1 cursor-pointer">
+          Home
+        </button>
+      </div>
+
+      <div class="bg-slate-900 border-2 border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col gap-5">
+        <div class="flex items-center gap-4">
+          <div id="mission-icon" class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-pink-500 to-violet-600 flex items-center justify-center text-3xl shrink-0" aria-hidden="true">
+            🎤
+          </div>
+          <div>
+            <p id="mission-part-label" class="text-sm font-extrabold uppercase tracking-wider text-pink-400">
+              Part 1
+            </p>
+            <h1 id="mission-title" class="font-display text-3xl sm:text-4xl font-bold text-white leading-tight">
+              Meet your fans
+            </h1>
+          </div>
+        </div>
+
+        <p id="mission-description" class="text-lg sm:text-xl text-slate-200 leading-relaxed">
+          Your fans want to get to know you! You will hear 4 random personal questions and have up to 30 seconds to answer each one.
+        </p>
+
+        <!-- Part 1: 3 Quick Tips -->
+        <div id="mission-tips-box" class="bg-slate-800 border-2 border-violet-500/60 rounded-2xl p-4 sm:p-5">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-yellow-300 mb-3 flex items-center gap-2">
+            <span aria-hidden="true">💡</span> 3 Quick Tips to Go Viral
+          </h2>
+          <ul id="mission-tips-list" class="space-y-2.5 text-base text-slate-100 font-medium">
+            <li class="flex items-start gap-2.5">
+              <span class="bg-pink-600 text-white text-xs font-extrabold rounded-full w-6 h-6 flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <span>Answer with <strong class="text-yellow-300">full sentences</strong>, not just "yes" or "no".</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="bg-violet-600 text-white text-xs font-extrabold rounded-full w-6 h-6 flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <span>Give a reason using <strong class="text-yellow-300">"because"</strong>.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="bg-cyan-600 text-white text-xs font-extrabold rounded-full w-6 h-6 flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <span>Add a short <strong class="text-yellow-300">example</strong> to make your answer interesting.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Placeholder box for Parts 2-4 (not built yet) -->
+        <div id="mission-placeholder-box" class="hidden bg-slate-800/80 border-2 border-dashed border-slate-600 rounded-2xl p-4 text-center">
+          <p class="text-sm font-semibold text-slate-300">
+            Preparation screen ready. Mission tips will go here in the next step!
+          </p>
+        </div>
+
+        <!-- Part 2: Phrase Bank Box (shown on Screen 2 for Part 2) -->
+        <div id="mission-p2-phrases-box" class="hidden bg-slate-800 border-2 border-cyan-500/60 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-yellow-300 flex items-center gap-2">
+              <span aria-hidden="true">💬</span> Useful phrases to describe a post
+            </h2>
+            <button
+              id="btn-p2-repeat-intro"
+              type="button"
+              class="btn-pop text-xs font-bold bg-violet-600 hover:bg-violet-500 border border-violet-400 text-white px-2.5 py-1 rounded-xl cursor-pointer"
+            >
+              🔊 Repeat
+            </button>
+          </div>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-slate-100 font-medium">
+            <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"In this picture I can see..."</li>
+            <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"In the foreground / background..."</li>
+            <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"On the left / On the right..."</li>
+            <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"It looks like..."</li>
+            <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"They might be..."</li>
+            <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"I think they're... because..."</li>
+            <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 sm:col-span-2">"I don't know the word, but it's a kind of... / something you use to..."</li>
+          </ul>
+        </div>
+
+        <!-- Part 3: Preparation Box (Situation + 6 Options + 4 Phrase Groups) -->
+        <div id="mission-p3-prep-box" class="hidden flex flex-col gap-4">
+          <div class="bg-slate-800 border-2 border-pink-500/60 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-extrabold uppercase tracking-wider text-yellow-300 flex items-center gap-2">
+                <span aria-hidden="true">🎧</span> The situation
+              </h2>
+              <button
+                id="btn-p3-repeat-intro"
+                type="button"
+                class="btn-pop text-xs font-bold bg-violet-600 hover:bg-violet-500 border border-violet-400 text-white px-2.5 py-1 rounded-xl cursor-pointer"
+              >
+                🔊 Repeat
+              </button>
+            </div>
+            <p id="p3-prep-situation-text" class="text-sm sm:text-base text-slate-100 font-medium leading-relaxed">
+              Your friend Leo spends too much time on his phone. Here are some activities he could try instead. Talk together about the different activities and decide which one is the best for him.
+            </p>
+          </div>
+
+          <div class="bg-cyan-950/70 border-2 border-cyan-400/60 rounded-2xl p-4 flex items-start gap-3">
+            <span class="text-2xl shrink-0" aria-hidden="true">🧑</span>
+            <p class="text-sm sm:text-base text-cyan-50 font-medium leading-relaxed">
+              <strong class="text-cyan-300">Your partner is Sam, a virtual classmate.</strong> Sam has his own ideas and can't hear your answers, so he won't follow your suggestions. Listen to Sam and react: agree or disagree, give reasons and ask for his opinion.
+            </p>
+          </div>
+
+          <div id="p3-prep-options-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div class="bg-slate-800 border-2 border-slate-700 rounded-2xl p-3.5 text-center flex flex-col items-center gap-1.5">
+              <span class="text-4xl" aria-hidden="true">⚽</span>
+              <span class="text-sm font-bold text-white">join a sports team</span>
+            </div>
+            <div class="bg-slate-800 border-2 border-slate-700 rounded-2xl p-3.5 text-center flex flex-col items-center gap-1.5">
+              <span class="text-4xl" aria-hidden="true">🍳</span>
+              <span class="text-sm font-bold text-white">learn to cook</span>
+            </div>
+            <div class="bg-slate-800 border-2 border-slate-700 rounded-2xl p-3.5 text-center flex flex-col items-center gap-1.5">
+              <span class="text-4xl" aria-hidden="true">📚</span>
+              <span class="text-sm font-bold text-white">read books</span>
+            </div>
+            <div class="bg-slate-800 border-2 border-slate-700 rounded-2xl p-3.5 text-center flex flex-col items-center gap-1.5">
+              <span class="text-4xl" aria-hidden="true">🎲</span>
+              <span class="text-sm font-bold text-white">play board games</span>
+            </div>
+            <div class="bg-slate-800 border-2 border-slate-700 rounded-2xl p-3.5 text-center flex flex-col items-center gap-1.5">
+              <span class="text-4xl" aria-hidden="true">🐶</span>
+              <span class="text-sm font-bold text-white">volunteer at an animal shelter</span>
+            </div>
+            <div class="bg-slate-800 border-2 border-slate-700 rounded-2xl p-3.5 text-center flex flex-col items-center gap-1.5">
+              <span class="text-4xl" aria-hidden="true">🥾</span>
+              <span class="text-sm font-bold text-white">go hiking</span>
+            </div>
+          </div>
+
+          <div class="bg-slate-800 border-2 border-cyan-500/60 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-yellow-300 flex items-center gap-2">
+              <span aria-hidden="true">💬</span> Useful phrases
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3">
+                <p class="text-xs font-extrabold uppercase tracking-wider text-cyan-300 mb-1.5">Asking for opinion</p>
+                <ul class="space-y-1 text-slate-100 font-medium">
+                  <li>"What do you think about...?"</li>
+                  <li>"Do you agree?"</li>
+                </ul>
+              </div>
+              <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3">
+                <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-300 mb-1.5">Agreeing</p>
+                <ul class="space-y-1 text-slate-100 font-medium">
+                  <li>"I agree with you."</li>
+                  <li>"That's a good idea because..."</li>
+                </ul>
+              </div>
+              <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3">
+                <p class="text-xs font-extrabold uppercase tracking-wider text-rose-300 mb-1.5">Disagreeing</p>
+                <ul class="space-y-1 text-slate-100 font-medium">
+                  <li>"I'm not sure about that."</li>
+                  <li>"I see your point, but..."</li>
+                </ul>
+              </div>
+              <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3">
+                <p class="text-xs font-extrabold uppercase tracking-wider text-yellow-300 mb-1.5">Deciding</p>
+                <ul class="space-y-1 text-slate-100 font-medium">
+                  <li>"So, shall we choose...?"</li>
+                  <li>"I think the best one is... because..."</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Part 4: Preparation Box (Examiner Intro + Opinion Phrase Bank) -->
+        <div id="mission-p4-prep-box" class="hidden flex flex-col gap-4">
+          <div class="bg-slate-800 border-2 border-pink-500/60 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-extrabold uppercase tracking-wider text-yellow-300 flex items-center gap-2">
+                <span aria-hidden="true">🎧</span> Examiner says
+              </h2>
+              <button
+                id="btn-p4-repeat-intro"
+                type="button"
+                class="btn-pop text-xs font-bold bg-violet-600 hover:bg-violet-500 border border-violet-400 text-white px-2.5 py-1 rounded-xl cursor-pointer"
+              >
+                🔊 Repeat
+              </button>
+            </div>
+            <p class="text-sm sm:text-base text-slate-100 font-medium leading-relaxed">
+              Now let's talk about your opinions.
+            </p>
+          </div>
+
+          <div class="bg-slate-800 border-2 border-cyan-500/60 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-yellow-300 flex items-center gap-2">
+              <span aria-hidden="true">💬</span> Useful phrases to give opinions
+            </h2>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-slate-100 font-medium">
+              <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"In my opinion..."</li>
+              <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"I think... because..."</li>
+              <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"For example..."</li>
+              <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"On the one hand... on the other hand..."</li>
+              <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"I'm not sure, but I think..."</li>
+              <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"That's a difficult question, but..."</li>
+            </ul>
+          </div>
+        </div>
+
+        <button
+          id="btn-go-record"
+          type="button"
+          class="btn-pop w-full py-4 px-6 rounded-2xl bg-yellow-300 hover:bg-yellow-200 text-slate-950 font-extrabold text-xl shadow-lg transition-all cursor-pointer"
+        >
+          Start Mission →
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- SCREEN 3: RECORDING                                    -->
+    <!-- ====================================================== -->
+    <section id="screen-recording" class="hidden flex-col gap-5" aria-labelledby="recording-heading">
+      <div class="flex items-center justify-between gap-2">
+        <span id="recording-mode-badge" class="inline-flex items-center gap-1.5 bg-slate-800 border border-slate-600 text-yellow-300 font-bold text-sm px-3 py-1 rounded-full">
+          Part 1
+        </span>
+        <span id="recording-progress-pill" class="hidden text-sm font-extrabold text-cyan-300 bg-slate-800 border border-cyan-500/50 px-3 py-1 rounded-full">
+          Question 1 of 4
+        </span>
+      </div>
+
+      <!-- PART 1 INTERACTIVE STUDIO -->
+      <div id="part1-studio" class="hidden bg-slate-900 border-2 border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col gap-5">
+        <!-- Examiner subtitle card -->
+        <div class="bg-gradient-to-br from-violet-900/90 to-slate-800 border-2 border-violet-500/60 rounded-2xl p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-full bg-violet-600 flex items-center justify-center text-base" aria-hidden="true">🎧</span>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-violet-200">
+                Examiner says
+              </span>
+            </div>
+            <span id="voice-status" class="text-xs font-bold text-yellow-300" aria-live="polite"></span>
+          </div>
+
+          <!-- Question Subtitle -->
+          <p id="p1-question-text" class="text-xl sm:text-2xl font-bold text-white leading-snug">
+            Loading question...
+          </p>
+
+          <!-- Easier / Back-up question pill (shown when requested) -->
+          <div id="p1-backup-indicator" class="hidden mt-3 inline-flex items-center gap-1.5 bg-cyan-950 border border-cyan-400 text-cyan-200 text-xs font-bold px-2.5 py-1 rounded-full">
+            <span aria-hidden="true">✨</span> Easier question shown
+          </div>
+
+          <!-- Voice control buttons -->
+          <div class="mt-4 flex flex-wrap gap-2.5">
+            <button
+              id="btn-repeat-question"
+              type="button"
+              class="btn-pop flex-1 min-w-[140px] py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-700 border-2 border-slate-500 text-white font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+            >
+              <span aria-hidden="true">🔊</span> Repeat question
+            </button>
+            <button
+              id="btn-easier-question"
+              type="button"
+              class="btn-pop flex-1 min-w-[140px] py-2.5 px-4 rounded-xl bg-cyan-700 hover:bg-cyan-600 border-2 border-cyan-400 text-white font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+            >
+              <span aria-hidden="true">💡</span> Easier question
+            </button>
+          </div>
+        </div>
+
+        <!-- Friendly mic error notice (shown if mic is unavailable/denied) -->
+        <div id="mic-error-banner" role="alert" class="hidden bg-amber-950 border-2 border-amber-400 text-amber-100 rounded-2xl p-4 text-sm font-medium leading-relaxed">
+          <p class="font-extrabold text-amber-300 mb-1">Microphone not available</p>
+          <p>No problem! You can still practise by saying your answer out loud, and tap <strong>Next question</strong> when you are ready.</p>
+        </div>
+
+        <!-- Recorder & 30s Timer Box -->
+        <div class="bg-slate-800/80 border-2 border-slate-700 rounded-2xl p-5 flex flex-col items-center gap-4">
+          <div class="flex items-center gap-3">
+            <span id="rec-dot" class="hidden w-3.5 h-3.5 rounded-full bg-rose-500 recording-dot" aria-hidden="true"></span>
+            <p class="text-sm font-bold uppercase tracking-wider text-slate-300" id="rec-status-label">
+              Ready to record (30s max)
+            </p>
+          </div>
+
+          <!-- Big countdown timer -->
+          <div class="font-display text-5xl font-bold tabular-nums text-yellow-300" id="rec-timer" aria-label="Seconds left">
+            0:30
+          </div>
+
+          <!-- Timer progress bar -->
+          <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden" aria-hidden="true">
+            <div id="rec-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-yellow-300 to-rose-500 transition-all duration-300" style="width: 100%;"></div>
+          </div>
+
+          <!-- Record / Stop Button -->
+          <div class="w-full flex flex-col sm:flex-row gap-3">
+            <button
+              id="btn-toggle-record"
+              type="button"
+              class="btn-pop w-full py-4 px-6 rounded-2xl bg-rose-600 hover:bg-rose-500 border-2 border-rose-400 text-white font-extrabold text-lg shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer"
+            >
+              <span aria-hidden="true">🎙️</span> Start recording
+            </button>
+          </div>
+
+          <!-- Local audio playback (only stays on device) -->
+          <div id="playback-box" class="hidden w-full bg-slate-900 border-2 border-emerald-500/60 rounded-2xl p-3.5 flex flex-col gap-2">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+              <span aria-hidden="true">✅</span> Listen to your answer (saved only on this device)
+            </p>
+            <audio id="audio-playback" controls class="w-full h-10"></audio>
+          </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="flex flex-col sm:flex-row gap-3 w-full">
+          <button
+            id="btn-p1-back-mission"
+            type="button"
+            class="btn-pop sm:w-auto py-3.5 px-5 rounded-2xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-white font-bold text-base transition-all cursor-pointer"
+          >
+            ← Back
+          </button>
+          <button
+            id="btn-p1-next-question"
+            type="button"
+            class="btn-pop flex-1 py-3.5 px-6 rounded-2xl bg-yellow-300 hover:bg-yellow-200 text-slate-950 font-extrabold text-lg shadow-lg transition-all cursor-pointer"
+          >
+            Next question →
+          </button>
+        </div>
+      </div>
+
+      <!-- PART 2 INTERACTIVE STUDIO (Describe the post - 1 minute) -->
+      <div id="part2-studio" class="hidden bg-slate-900 border-2 border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col gap-5">
+        <!-- Social Post Card -->
+        <article class="bg-slate-950 border-2 border-slate-700 rounded-3xl overflow-hidden shadow-lg">
+          <!-- Post Header -->
+          <div class="px-4 py-3 flex items-center justify-between border-b border-slate-800">
+            <div class="flex items-center gap-2.5">
+              <span id="p2-post-avatar" class="w-9 h-9 rounded-full bg-gradient-to-tr from-pink-500 to-yellow-400 flex items-center justify-center text-lg" aria-hidden="true">📸</span>
+              <div>
+                <p id="p2-post-handle" class="text-sm font-extrabold text-white leading-none">@viral_feed</p>
+                <p class="text-[11px] font-semibold text-slate-400 mt-0.5">Describe this post for 1 minute</p>
+              </div>
+            </div>
+            <span class="text-xs font-bold text-cyan-300 bg-slate-800 px-2.5 py-1 rounded-full">Post</span>
+          </div>
+
+          <!-- Inline SVG Illustration -->
+          <div id="p2-svg-container" class="w-full bg-slate-900 aspect-[16/10] flex items-center justify-center overflow-hidden">
+            <!-- Populated by JS with inline SVG -->
+          </div>
+
+          <!-- Photo credit (populated by JS) -->
+          <div id="p2-photo-credit" class="px-4 py-1.5 bg-slate-950/90 text-[11px] text-slate-400 border-t border-slate-800/80">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Post Footer (fake likes/caption) -->
+          <div class="px-4 py-2.5 flex items-center justify-between text-xs font-semibold text-slate-300 border-t border-slate-800">
+            <span id="p2-post-caption" class="truncate pr-2"></span>
+            <span class="shrink-0 text-pink-400">❤️ 1.2k</span>
+          </div>
+        </article>
+
+        <!-- Practice Mode: Always-visible Phrase Bank | Exam Mode: Help button -->
+        <div id="p2-help-wrapper" class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-yellow-300 flex items-center gap-1.5">
+              <span aria-hidden="true">💬</span> Describing Help
+            </p>
+            <button
+              id="btn-p2-help"
+              type="button"
+              class="hidden btn-pop bg-cyan-600 hover:bg-cyan-500 border-2 border-cyan-400 text-white text-xs sm:text-sm font-extrabold px-3.5 py-1.5 rounded-xl transition-all cursor-pointer"
+            >
+              💡 Help
+            </button>
+          </div>
+
+          <div id="p2-help-panel" class="bg-slate-800 border-2 border-cyan-500/50 rounded-2xl p-4 flex flex-col gap-3">
+            <!-- Ideas checklist shown with Help in Exam mode -->
+            <div id="p2-help-ideas" class="hidden bg-slate-900/90 border border-yellow-400/50 rounded-xl p-3">
+              <p class="text-xs font-extrabold uppercase tracking-wider text-yellow-300 mb-1.5">Ideas to talk about:</p>
+              <ul class="list-disc list-inside text-sm text-white font-semibold space-y-1">
+                <li>Talk about the people</li>
+                <li>Talk about the place</li>
+                <li>Talk about other things in the picture</li>
+              </ul>
+            </div>
+
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-slate-100 font-medium">
+              <li class="bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-1.5">"In this picture I can see..."</li>
+              <li class="bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-1.5">"In the foreground / background..."</li>
+              <li class="bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-1.5">"On the left / On the right..."</li>
+              <li class="bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-1.5">"It looks like..."</li>
+              <li class="bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-1.5">"They might be..."</li>
+              <li class="bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-1.5">"I think they're... because..."</li>
+              <li class="bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-1.5 sm:col-span-2">"I don't know the word, but it's a kind of... / something you use to..."</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Friendly mic error notice (Part 2) -->
+        <div id="p2-mic-error-banner" role="alert" class="hidden bg-amber-950 border-2 border-amber-400 text-amber-100 rounded-2xl p-4 text-sm font-medium leading-relaxed">
+          <p class="font-extrabold text-amber-300 mb-1">Microphone not available</p>
+          <p>No problem! You can still describe the post out loud, and tap <strong>Finish &amp; Self-check</strong> when you are ready.</p>
+        </div>
+
+        <!-- Recorder & 1-Minute Timer Box (Part 2) -->
+        <div class="bg-slate-800/80 border-2 border-slate-700 rounded-2xl p-5 flex flex-col items-center gap-4">
+          <div class="flex items-center gap-3">
+            <span id="p2-rec-dot" class="hidden w-3.5 h-3.5 rounded-full bg-rose-500 recording-dot" aria-hidden="true"></span>
+            <p class="text-sm font-bold uppercase tracking-wider text-slate-300" id="p2-rec-status-label">
+              Ready to record (1:00 max)
+            </p>
+          </div>
+
+          <div class="font-display text-5xl font-bold tabular-nums text-yellow-300" id="p2-rec-timer" aria-label="Seconds left">
+            1:00
+          </div>
+
+          <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden" aria-hidden="true">
+            <div id="p2-rec-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-yellow-300 to-rose-500 transition-all duration-300" style="width: 100%;"></div>
+          </div>
+
+          <button
+            id="btn-p2-toggle-record"
+            type="button"
+            class="btn-pop w-full py-4 px-6 rounded-2xl bg-rose-600 hover:bg-rose-500 border-2 border-rose-400 text-white font-extrabold text-lg shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer"
+          >
+            <span aria-hidden="true">🎙️</span> Start recording
+          </button>
+
+          <div id="p2-playback-box" class="hidden w-full bg-slate-900 border-2 border-emerald-500/60 rounded-2xl p-3.5 flex flex-col gap-2">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+              <span aria-hidden="true">✅</span> Listen to your description (saved only on this device)
+            </p>
+            <audio id="p2-audio-playback" controls class="w-full h-10"></audio>
+          </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="flex flex-col sm:flex-row gap-3 w-full">
+          <button
+            id="btn-p2-back-mission"
+            type="button"
+            class="btn-pop sm:w-auto py-3.5 px-5 rounded-2xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-white font-bold text-base transition-all cursor-pointer"
+          >
+            ← Back
+          </button>
+          <button
+            id="btn-p2-finish"
+            type="button"
+            class="btn-pop flex-1 py-3.5 px-6 rounded-2xl bg-yellow-300 hover:bg-yellow-200 text-slate-950 font-extrabold text-lg shadow-lg transition-all cursor-pointer"
+          >
+            Finish &amp; Self-check →
+          </button>
+        </div>
+      </div>
+
+      <!-- PART 3 INTERACTIVE STUDIO (Collab with Sam - 4 turns, 40s max) -->
+      <div id="part3-studio" class="hidden bg-slate-900 border-2 border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col gap-5">
+        <!-- Sam partner card -->
+        <div class="bg-gradient-to-br from-indigo-900/90 to-slate-800 border-2 border-cyan-500/60 rounded-2xl p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-10 h-10 rounded-full bg-cyan-600 border-2 border-cyan-300 flex items-center justify-center text-2xl" aria-hidden="true">🧑</span>
+              <div>
+                <p class="text-xs font-extrabold uppercase tracking-wider text-cyan-200 leading-none">
+                  Partner • Sam
+                </p>
+                <p id="p3-partner-subtitle" class="text-[11px] font-semibold text-slate-300 mt-0.5">Collab for Leo</p>
+              </div>
+            </div>
+            <span id="p3-voice-status" class="text-xs font-bold text-yellow-300" aria-live="polite"></span>
+          </div>
+
+          <p id="p3-sam-line" class="text-xl sm:text-2xl font-bold text-white leading-snug">
+            Loading Sam's turn...
+          </p>
+
+          <div class="mt-4 flex flex-wrap gap-2.5">
+            <button
+              id="btn-p3-repeat-turn"
+              type="button"
+              class="btn-pop py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-700 border-2 border-slate-500 text-white font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+            >
+              <span aria-hidden="true">🔊</span> Repeat
+            </button>
+          </div>
+        </div>
+
+        <p class="text-xs sm:text-sm text-cyan-200 font-medium -mt-2">
+          <span aria-hidden="true">💡</span> React to Sam's ideas: agree or disagree, say why, and ask "What do you think?"
+        </p>
+
+        <!-- Mini 6-option reminder strip -->
+        <div id="p3-reminder-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+          <div class="bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-2 flex items-center gap-2">
+            <span class="text-lg" aria-hidden="true">⚽</span>
+            <span class="font-bold text-slate-100 truncate">sports team</span>
+          </div>
+          <div class="bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-2 flex items-center gap-2">
+            <span class="text-lg" aria-hidden="true">🍳</span>
+            <span class="font-bold text-slate-100 truncate">learn to cook</span>
+          </div>
+          <div class="bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-2 flex items-center gap-2">
+            <span class="text-lg" aria-hidden="true">📚</span>
+            <span class="font-bold text-slate-100 truncate">read books</span>
+          </div>
+          <div class="bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-2 flex items-center gap-2">
+            <span class="text-lg" aria-hidden="true">🎲</span>
+            <span class="font-bold text-slate-100 truncate">board games</span>
+          </div>
+          <div class="bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-2 flex items-center gap-2">
+            <span class="text-lg" aria-hidden="true">🐶</span>
+            <span class="font-bold text-slate-100 truncate">animal shelter</span>
+          </div>
+          <div class="bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-2 flex items-center gap-2">
+            <span class="text-lg" aria-hidden="true">🥾</span>
+            <span class="font-bold text-slate-100 truncate">go hiking</span>
+          </div>
+        </div>
+
+        <!-- Practice Mode: Always-visible Phrase Bank | Exam Mode: Help button -->
+        <div id="p3-help-wrapper" class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-yellow-300 flex items-center gap-1.5">
+              <span aria-hidden="true">💬</span> Collab Help
+            </p>
+            <button
+              id="btn-p3-help"
+              type="button"
+              class="hidden btn-pop bg-cyan-600 hover:bg-cyan-500 border-2 border-cyan-400 text-white text-xs sm:text-sm font-extrabold px-3.5 py-1.5 rounded-xl transition-all cursor-pointer"
+            >
+              💡 Help
+            </button>
+          </div>
+
+          <div id="p3-help-panel" class="bg-slate-800 border-2 border-cyan-500/50 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3">
+              <p class="text-xs font-extrabold uppercase tracking-wider text-cyan-300 mb-1">Asking for opinion</p>
+              <ul class="space-y-1 text-slate-100 font-medium">
+                <li>"What do you think about...?"</li>
+                <li>"Do you agree?"</li>
+              </ul>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3">
+              <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-300 mb-1">Agreeing</p>
+              <ul class="space-y-1 text-slate-100 font-medium">
+                <li>"I agree with you."</li>
+                <li>"That's a good idea because..."</li>
+              </ul>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3">
+              <p class="text-xs font-extrabold uppercase tracking-wider text-rose-300 mb-1">Disagreeing</p>
+              <ul class="space-y-1 text-slate-100 font-medium">
+                <li>"I'm not sure about that."</li>
+                <li>"I see your point, but..."</li>
+              </ul>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3">
+              <p class="text-xs font-extrabold uppercase tracking-wider text-yellow-300 mb-1">Deciding</p>
+              <ul class="space-y-1 text-slate-100 font-medium">
+                <li>"So, shall we choose...?"</li>
+                <li>"I think the best one is... because..."</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Friendly mic error notice (Part 3) -->
+        <div id="p3-mic-error-banner" role="alert" class="hidden bg-amber-950 border-2 border-amber-400 text-amber-100 rounded-2xl p-4 text-sm font-medium leading-relaxed">
+          <p class="font-extrabold text-amber-300 mb-1">Microphone not available</p>
+          <p>No problem! You can still reply to Sam out loud, and tap <strong>Next turn</strong> when you are ready.</p>
+        </div>
+
+        <!-- Recorder & 40s Timer Box (Part 3) -->
+        <div class="bg-slate-800/80 border-2 border-slate-700 rounded-2xl p-5 flex flex-col items-center gap-4">
+          <div class="flex items-center gap-3">
+            <span id="p3-rec-dot" class="hidden w-3.5 h-3.5 rounded-full bg-rose-500 recording-dot" aria-hidden="true"></span>
+            <p class="text-sm font-bold uppercase tracking-wider text-slate-300" id="p3-rec-status-label">
+              Ready to record (0:40 max)
+            </p>
+          </div>
+
+          <div class="font-display text-5xl font-bold tabular-nums text-yellow-300" id="p3-rec-timer" aria-label="Seconds left">
+            0:40
+          </div>
+
+          <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden" aria-hidden="true">
+            <div id="p3-rec-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-yellow-300 to-rose-500 transition-all duration-300" style="width: 100%;"></div>
+          </div>
+
+          <button
+            id="btn-p3-toggle-record"
+            type="button"
+            class="btn-pop w-full py-4 px-6 rounded-2xl bg-rose-600 hover:bg-rose-500 border-2 border-rose-400 text-white font-extrabold text-lg shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer"
+          >
+            <span aria-hidden="true">🎙️</span> Start recording
+          </button>
+
+          <div id="p3-playback-box" class="hidden w-full bg-slate-900 border-2 border-emerald-500/60 rounded-2xl p-3.5 flex flex-col gap-2">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+              <span aria-hidden="true">✅</span> Listen to your reply (saved only on this device)
+            </p>
+            <audio id="p3-audio-playback" controls class="w-full h-10"></audio>
+          </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="flex flex-col sm:flex-row gap-3 w-full">
+          <button
+            id="btn-p3-back-mission"
+            type="button"
+            class="btn-pop sm:w-auto py-3.5 px-5 rounded-2xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-white font-bold text-base transition-all cursor-pointer"
+          >
+            ← Back
+          </button>
+          <button
+            id="btn-p3-next-turn"
+            type="button"
+            class="btn-pop flex-1 py-3.5 px-6 rounded-2xl bg-yellow-300 hover:bg-yellow-200 text-slate-950 font-extrabold text-lg shadow-lg transition-all cursor-pointer"
+          >
+            Next turn →
+          </button>
+        </div>
+      </div>
+
+      <!-- PART 4 INTERACTIVE STUDIO (Hot take - 4 questions, 30s max) -->
+      <div id="part4-studio" class="hidden bg-slate-900 border-2 border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col gap-5">
+        <!-- Examiner subtitle card -->
+        <div class="bg-gradient-to-br from-rose-900/90 to-slate-800 border-2 border-pink-500/60 rounded-2xl p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-full bg-pink-600 flex items-center justify-center text-base" aria-hidden="true">🎧</span>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-pink-200">
+                Examiner says
+              </span>
+            </div>
+            <span id="p4-voice-status" class="text-xs font-bold text-yellow-300" aria-live="polite"></span>
+          </div>
+
+          <!-- Question Subtitle -->
+          <p id="p4-question-text" class="text-xl sm:text-2xl font-bold text-white leading-snug">
+            Loading question...
+          </p>
+
+          <!-- Voice control button -->
+          <div class="mt-4 flex flex-wrap gap-2.5">
+            <button
+              id="btn-p4-repeat-question"
+              type="button"
+              class="btn-pop flex-1 min-w-[140px] py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-700 border-2 border-slate-500 text-white font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+            >
+              <span aria-hidden="true">🔊</span> Repeat question
+            </button>
+          </div>
+        </div>
+
+        <!-- Practice Mode: Always-visible Phrase Bank | Exam Mode: Help button -->
+        <div id="p4-help-wrapper" class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-yellow-300 flex items-center gap-1.5">
+              <span aria-hidden="true">💬</span> Useful phrases to give opinions
+            </p>
+            <button
+              id="btn-p4-help"
+              type="button"
+              class="hidden btn-pop bg-cyan-600 hover:bg-cyan-500 border-2 border-cyan-400 text-white text-xs sm:text-sm font-extrabold px-3.5 py-1.5 rounded-xl transition-all cursor-pointer"
+            >
+              💡 Help
+            </button>
+          </div>
+
+          <div id="p4-help-panel" class="bg-slate-800 border-2 border-cyan-500/50 rounded-2xl p-4">
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-slate-100 font-medium">
+              <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"In my opinion..."</li>
+              <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"I think... because..."</li>
+              <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"For example..."</li>
+              <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"On the one hand... on the other hand..."</li>
+              <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"I'm not sure, but I think..."</li>
+              <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"That's a difficult question, but..."</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Friendly mic error notice (Part 4) -->
+        <div id="p4-mic-error-banner" role="alert" class="hidden bg-amber-950 border-2 border-amber-400 text-amber-100 rounded-2xl p-4 text-sm font-medium leading-relaxed">
+          <p class="font-extrabold text-amber-300 mb-1">Microphone not available</p>
+          <p>No problem! You can still give your opinion out loud, and tap <strong>Next question</strong> when you are ready.</p>
+        </div>
+
+        <!-- Recorder & 30s Timer Box (Part 4) -->
+        <div class="bg-slate-800/80 border-2 border-slate-700 rounded-2xl p-5 flex flex-col items-center gap-4">
+          <div class="flex items-center gap-3">
+            <span id="p4-rec-dot" class="hidden w-3.5 h-3.5 rounded-full bg-rose-500 recording-dot" aria-hidden="true"></span>
+            <p class="text-sm font-bold uppercase tracking-wider text-slate-300" id="p4-rec-status-label">
+              Ready to record (30s max)
+            </p>
+          </div>
+
+          <!-- Big countdown timer -->
+          <div class="font-display text-5xl font-bold tabular-nums text-yellow-300" id="p4-rec-timer" aria-label="Seconds left">
+            0:30
+          </div>
+
+          <!-- Timer progress bar -->
+          <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden" aria-hidden="true">
+            <div id="p4-rec-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-yellow-300 to-rose-500 transition-all duration-300" style="width: 100%;"></div>
+          </div>
+
+          <!-- Record / Stop Button -->
+          <button
+            id="btn-p4-toggle-record"
+            type="button"
+            class="btn-pop w-full py-4 px-6 rounded-2xl bg-rose-600 hover:bg-rose-500 border-2 border-rose-400 text-white font-extrabold text-lg shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer"
+          >
+            <span aria-hidden="true">🎙️</span> Start recording
+          </button>
+
+          <!-- Local audio playback (only stays on device) -->
+          <div id="p4-playback-box" class="hidden w-full bg-slate-900 border-2 border-emerald-500/60 rounded-2xl p-3.5 flex flex-col gap-2">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+              <span aria-hidden="true">✅</span> Listen to your opinion (saved only on this device)
+            </p>
+            <audio id="p4-audio-playback" controls class="w-full h-10"></audio>
+          </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="flex flex-col sm:flex-row gap-3 w-full">
+          <button
+            id="btn-p4-back-mission"
+            type="button"
+            class="btn-pop sm:w-auto py-3.5 px-5 rounded-2xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-white font-bold text-base transition-all cursor-pointer"
+          >
+            ← Back
+          </button>
+          <button
+            id="btn-p4-next-question"
+            type="button"
+            class="btn-pop flex-1 py-3.5 px-6 rounded-2xl bg-yellow-300 hover:bg-yellow-200 text-slate-950 font-extrabold text-lg shadow-lg transition-all cursor-pointer"
+          >
+            Next question →
+          </button>
+        </div>
+      </div>
+
+      <!-- GENERIC PLACEHOLDER STUDIO (Unused fallback) -->
+      <div id="generic-recording-studio" class="hidden bg-slate-900 border-2 border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col items-center text-center gap-6">
+        <div class="w-20 h-20 rounded-full bg-rose-600/20 border-2 border-rose-500 flex items-center justify-center text-4xl" aria-hidden="true">
+          🎙️
+        </div>
+        <div>
+          <h1 id="recording-heading" class="font-display text-3xl sm:text-4xl font-bold text-white mb-2">
+            Recording Studio
+          </h1>
+          <p id="recording-mission-subtitle" class="text-lg text-slate-300 font-medium">
+            Part 4: Hot take
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 w-full">
+          <button
+            id="btn-back-to-mission"
+            type="button"
+            class="btn-pop flex-1 py-4 px-6 rounded-2xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-white font-bold text-lg transition-all cursor-pointer"
+          >
+            ← Back
+          </button>
+          <button
+            id="btn-go-check"
+            type="button"
+            class="btn-pop flex-1 py-4 px-6 rounded-2xl bg-pink-600 hover:bg-pink-500 text-white font-extrabold text-lg shadow-lg transition-all cursor-pointer"
+          >
+            Next: Self-check →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- SCREEN 4: SELF-CHECK (Autoevaluación)                  -->
+    <!-- ====================================================== -->
+    <section id="screen-check" class="hidden flex-col gap-5" aria-labelledby="check-heading">
+      <div class="flex items-center justify-between gap-2">
+        <span id="check-mode-badge" class="inline-flex items-center gap-1.5 bg-slate-800 border border-slate-600 text-yellow-300 font-bold text-sm px-3 py-1 rounded-full">
+          Part 1
+        </span>
+        <span id="check-mission-subtitle" class="text-sm font-bold text-slate-300 truncate">
+          Part 1: Meet your fans
+        </span>
+      </div>
+
+      <!-- Header Card -->
+      <div class="bg-slate-900 border-2 border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl flex items-center gap-4">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-3xl shrink-0" aria-hidden="true">
+          ✅
+        </div>
+        <div>
+          <h1 id="check-heading" class="font-display text-2xl sm:text-3xl font-bold text-white leading-tight">
+            Self-check
+          </h1>
+          <p class="text-sm sm:text-base text-slate-300 font-medium">
+            Listen back, rate your speaking, and see how your fans react!
+          </p>
+        </div>
+      </div>
+
+      <!-- 1. Replay your recordings -->
+      <div class="bg-slate-900 border-2 border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col gap-3">
+        <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+          <span aria-hidden="true">🎧</span> 1. Listen to your recordings
+        </h2>
+        <div id="check-recordings-list" class="flex flex-col gap-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- 2. B1 Criteria Checklist -->
+      <div class="bg-slate-900 border-2 border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col gap-5">
+        <div>
+          <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+            <span aria-hidden="true">📋</span> 2. How did you do?
+          </h2>
+          <p class="text-sm text-slate-300 mt-0.5">
+            Tap <strong>Yes</strong>, <strong>A bit</strong>, or <strong>Not yet</strong> for each sentence.
+          </p>
+        </div>
+
+        <div id="check-criteria-container" class="flex flex-col gap-5">
+          <!-- Populated by JS -->
+        </div>
+
+        <p id="check-error-msg" role="alert" class="hidden text-sm font-bold text-yellow-300 bg-rose-950 border border-rose-500 rounded-xl px-3.5 py-2.5">
+          Please answer all sentences before seeing your fan reaction!
+        </p>
+
+        <button
+          id="btn-confirm-check"
+          type="button"
+          class="btn-pop w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-pink-600 via-violet-600 to-cyan-600 hover:brightness-110 border-2 border-white/20 text-white font-extrabold text-lg shadow-lg transition-all cursor-pointer"
+        >
+          See Fan Reaction! 🚀
+        </button>
+      </div>
+
+      <!-- 3. Community Reaction (Shown after confirming) -->
+      <div id="community-reaction-card" class="hidden bg-slate-900 border-2 border-yellow-300/70 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col gap-5 screen-enter" aria-live="polite">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
+            <span aria-hidden="true">🔥</span> Community Reaction
+          </h2>
+          <span class="bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full">
+            Live
+          </span>
+        </div>
+
+        <!-- Likes & Followers gained -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-slate-800 border-2 border-pink-500/50 rounded-2xl p-4 text-center">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-pink-300 mb-1">Likes earned</p>
+            <p id="reaction-likes" class="font-display text-3xl font-bold text-white">+0 ❤️</p>
+          </div>
+          <div class="bg-slate-800 border-2 border-yellow-400/50 rounded-2xl p-4 text-center">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-yellow-300 mb-1">New followers</p>
+            <p id="reaction-followers" class="font-display text-3xl font-bold text-yellow-300">+0 👥</p>
+          </div>
+        </div>
+
+        <!-- 3 Fan Comments -->
+        <div class="flex flex-col gap-3">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Top fan comments</p>
+          <div id="reaction-comments-list" class="flex flex-col gap-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Model Answer -->
+      <div class="bg-slate-900 border-2 border-cyan-500/50 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+              <span aria-hidden="true">🌟</span> Model answer (B1)
+            </h2>
+            <p class="text-sm text-slate-300">
+              Hear a clear example answer for one of the questions.
+            </p>
+          </div>
+          <button
+            id="btn-listen-model"
+            type="button"
+            class="btn-pop shrink-0 bg-cyan-600 hover:bg-cyan-500 border-2 border-cyan-400 text-white font-extrabold text-sm px-4 py-3 rounded-2xl transition-all cursor-pointer"
+          >
+            🔊 Listen to a model answer
+          </button>
+        </div>
+
+        <div id="model-answer-box" class="hidden bg-slate-800 border-2 border-slate-700 rounded-2xl p-4 flex flex-col gap-2">
+          <p id="model-answer-question" class="text-xs font-extrabold uppercase tracking-wider text-cyan-300"></p>
+          <p id="model-answer-text" class="text-base sm:text-lg text-white font-medium leading-relaxed whitespace-pre-line"></p>
+        </div>
+      </div>
+
+      <!-- Navigation Buttons -->
+      <div class="flex flex-col sm:flex-row gap-3 w-full">
+        <button
+          id="btn-back-to-recording"
+          type="button"
+          class="btn-pop sm:w-auto py-4 px-6 rounded-2xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-white font-bold text-lg transition-all cursor-pointer"
+        >
+          ← Back
+        </button>
+        <button
+          id="btn-after-check"
+          type="button"
+          class="btn-pop flex-1 py-4 px-6 rounded-2xl bg-yellow-300 hover:bg-yellow-200 text-slate-950 font-extrabold text-lg shadow-lg transition-all cursor-pointer"
+        >
+          Continue →
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- SCREEN 5: RESULTS                                      -->
+    <!-- ====================================================== -->
+    <section id="screen-results" class="hidden flex-col gap-6" aria-labelledby="results-heading">
+      <div class="bg-gradient-to-br from-violet-700 via-pink-600 to-rose-600 border-2 border-white/15 rounded-3xl p-6 sm:p-8 text-center shadow-xl">
+        <span class="inline-block bg-yellow-300 text-slate-950 font-extrabold text-xs sm:text-sm uppercase tracking-wider px-3 py-1 rounded-full mb-3">
+          Challenge Complete!
+        </span>
+        <h1 id="results-heading" class="font-display text-4xl sm:text-5xl font-bold text-white mb-2">
+          You went viral! 🎉
+        </h1>
+        <p class="text-base sm:text-lg text-white/95 font-medium">
+          Awesome job finishing all 4 parts of the B1 Speaking Challenge!
+        </p>
+      </div>
+
+      <!-- Followers & Creator Level Card -->
+      <div class="bg-slate-900 border-2 border-yellow-300/60 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col gap-3 text-center">
+        <p class="text-xs font-extrabold uppercase tracking-wider text-yellow-300">Total Followers &amp; Level</p>
+        <p id="results-followers" class="font-display text-5xl font-bold text-white tabular-nums">0 👥</p>
+        <p id="results-level-badge" class="inline-flex items-center justify-center mx-auto bg-slate-800 border-2 border-violet-400/60 text-yellow-300 font-extrabold text-lg px-4 py-1.5 rounded-full">
+          Newbie 🌱
+        </p>
+        <p id="results-level-encouragement" class="text-sm sm:text-base text-slate-200 font-medium"></p>
+      </div>
+
+      <!-- Exam Pro Badge Card -->
+      <div id="results-badge-card" class="bg-slate-900 border-2 border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col gap-2 text-center">
+        <p class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">Exam Badge</p>
+        <p id="results-badge-status" class="text-lg sm:text-xl font-extrabold text-white"></p>
+      </div>
+
+      <!-- Tips for Next Time Card -->
+      <div class="bg-slate-900 border-2 border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col gap-4">
+        <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+          <span aria-hidden="true">💡</span> Tips for next time
+        </h2>
+        <div id="results-tips-container" class="flex flex-col gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 w-full">
+        <button
+          id="btn-play-again"
+          type="button"
+          class="btn-pop flex-1 py-4 px-6 rounded-2xl bg-yellow-300 hover:bg-yellow-200 text-slate-950 font-extrabold text-lg shadow-lg transition-all cursor-pointer"
+        >
+          Play again 🔁
+        </button>
+        <button
+          id="btn-results-home"
+          type="button"
+          class="btn-pop flex-1 py-4 px-6 rounded-2xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-white font-bold text-lg transition-all cursor-pointer"
+        >
+          Back to Home
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================
+    // 1. DATA: MISSIONS, QUESTIONS & SELF-CHECK
+    // =========================================================
+    const MISSIONS = [
+      {
+        part: 1,
+        icon: '🎤',
+        title: 'Meet your fans',
+        description: 'Your fans want to get to know you! You will hear 4 random personal questions and have up to 30 seconds to answer each one.'
+      },
+      {
+        part: 2,
+        icon: '📸',
+        title: 'Describe the post',
+        description: 'Look at a photo and describe everything you can see for about 1 minute.'
+      },
+      {
+        part: 3,
+        icon: '🤝',
+        title: 'Collab',
+        description: 'Discuss different ideas together and decide on the best option for your channel.'
+      },
+      {
+        part: 4,
+        icon: '🔥',
+        title: 'Hot take',
+        description: 'Share your opinion and give reasons about a fun topic with your audience.'
+      }
+    ];
+
+    // 12 original B1 personal questions for teens + easier back-up questions + B1 model answers
+    const PART1_QUESTIONS = [
+      {
+        question: 'Which social media app do you use the most, and why do you like it?',
+        backup: 'Do you use social media every day? What is your favourite app?',
+        modelAnswer: 'I use Instagram the most because I like watching short videos and chatting with my friends. For example, yesterday we shared funny memes after school.'
+      },
+      {
+        question: 'What kind of videos or creators do you enjoy watching on your phone?',
+        backup: 'Do you like watching funny videos or music videos?',
+        modelAnswer: 'I really enjoy watching gaming and cooking videos because they are relaxing and I learn new things. Also, I follow a creator who posts quick pasta recipes.'
+      },
+      {
+        question: 'What is your favourite subject at school, and what makes it interesting?',
+        backup: 'Do you like English or PE more at school?',
+        modelAnswer: 'My favourite subject is English because I love listening to music and watching series in English. It is also very useful when I travel with my family.'
+      },
+      {
+        question: 'How do you usually spend your time after school during the week?',
+        backup: 'Do you do homework or relax after school?',
+        modelAnswer: 'After school, I usually have a snack and do my homework first. Then I relax by listening to music or playing football in the park with my friends.'
+      },
+      {
+        question: 'Tell me about the music you listen to when you are relaxing or studying.',
+        backup: 'What kind of music do you like listening to?',
+        modelAnswer: 'When I study, I listen to calm lo-fi music because it helps me concentrate. However, when I am relaxing with friends, I prefer pop or indie songs.'
+      },
+      {
+        question: 'Have you been to a concert or a live event? What was it like?',
+        backup: 'Would you like to go to a concert with your friends?',
+        modelAnswer: 'Yes, I went to a music festival last summer with my cousin. It was amazing because the atmosphere was super friendly and the lights looked incredible.'
+      },
+      {
+        question: 'Do you prefer playing sports with friends or watching them on TV? Why?',
+        backup: 'Do you like doing any sports in your free time?',
+        modelAnswer: 'I definitely prefer playing sports with friends because it is more fun and keeps me active. For example, we play basketball together every Friday afternoon.'
+      },
+      {
+        question: 'What do you usually do to stay active and healthy?',
+        backup: 'Do you like walking, running, or playing football?',
+        modelAnswer: 'I walk to school every day and I go swimming twice a week. I also try to drink plenty of water and eat fruit instead of too many sweets.'
+      },
+      {
+        question: 'What did you do last weekend that you really enjoyed?',
+        backup: 'Did you go out with friends or family last weekend?',
+        modelAnswer: 'Last weekend I went to the cinema with my best friends to see a new comedy film. Afterwards, we ate pizza and laughed a lot.'
+      },
+      {
+        question: 'How would your perfect weekend look from Friday evening to Sunday night?',
+        backup: 'What is your favourite thing to do on Saturdays?',
+        modelAnswer: 'My perfect weekend starts with a movie night on Friday. On Saturday I would hang out with my friends, and on Sunday I would sleep late and relax at home.'
+      },
+      {
+        question: 'Do you prefer spending your free time indoors or outdoors? Explain why.',
+        backup: 'Do you like staying at home or going to the park?',
+        modelAnswer: 'It depends on the weather, but I usually prefer being outdoors because I like fresh air and sunshine. When it rains, though, I enjoy staying in and playing video games.'
+      },
+      {
+        question: 'If you started a real channel online, what topic would you talk about?',
+        backup: 'Would you like to make videos about gaming, fashion, or sports?',
+        modelAnswer: 'If I started a channel, I would talk about daily teen life and study tips because I think students would find it helpful and funny.'
+      }
+    ];
+
+    // Part 3 situations (3 total, picked randomly per session)
+    const PART3_SITUATIONS = [
+      {
+        id: 'leo_phone',
+        subtitle: 'Collab for Leo',
+        examiner: 'Your friend Leo spends too much time on his phone. Here are some activities he could try instead. Talk together about the different activities and decide which one is the best for him.',
+        options: [
+          { emoji: '⚽', label: 'join a sports team', shortLabel: 'sports team' },
+          { emoji: '🍳', label: 'learn to cook', shortLabel: 'learn to cook' },
+          { emoji: '📚', label: 'read books', shortLabel: 'read books' },
+          { emoji: '🎲', label: 'play board games', shortLabel: 'board games' },
+          { emoji: '🐶', label: 'volunteer at an animal shelter', shortLabel: 'animal shelter' },
+          { emoji: '🥾', label: 'go hiking', shortLabel: 'go hiking' }
+        ],
+        turns: [
+          "Shall we start with sports? I think joining a sports team is great because he can make new friends. What do you think?",
+          "OK, I see what you mean. For me, cooking can be a bit difficult. What do you think about the animal shelter?",
+          "That's an interesting idea! What about board games? They're fun, but maybe a bit boring for him. Do you agree?",
+          "Good point. So, which one shall we choose for Leo?"
+        ],
+        modelConversation: [
+          "Sam: Shall we start with sports? I think joining a sports team is great because he can make new friends. What do you think?",
+          "You: I agree with you because team sports are active and social. What about learning to cook?",
+          "Sam: OK, I see what you mean. For me, cooking can be a bit difficult. What do you think about the animal shelter?",
+          "You: That's a good idea, especially if he likes animals, though it might be a bit tiring after school.",
+          "Sam: That's an interesting idea! What about board games? They're fun, but maybe a bit boring for him. Do you agree?",
+          "You: I see your point, but playing with friends can still be funny. Do you prefer hiking?",
+          "Sam: Good point. So, which one shall we choose for Leo?",
+          "You: So, shall we choose joining a sports team? I think it's the best one because it's fun, healthy, and helps him make friends."
+        ].join('\n')
+      },
+      {
+        id: 'school_trip_fundraiser',
+        subtitle: 'Collab for the school trip',
+        examiner: 'Your class wants to raise money for a school trip. Here are some ideas. Talk together about the different ideas and decide which one is the best.',
+        options: [
+          { emoji: '🧁', label: 'bake sale', shortLabel: 'bake sale' },
+          { emoji: '🚗', label: 'car wash', shortLabel: 'car wash' },
+          { emoji: '🎤', label: 'talent show', shortLabel: 'talent show' },
+          { emoji: '👕', label: 'second-hand clothes sale', shortLabel: 'clothes sale' },
+          { emoji: '🚶', label: 'sponsored walk', shortLabel: 'sponsored walk' },
+          { emoji: '🍿', label: 'movie night', shortLabel: 'movie night' }
+        ],
+        turns: [
+          "Let's start with the bake sale. I think it's a good idea because everybody loves cakes. What do you think?",
+          "OK, I see what you mean. I'm not sure about the car wash, because it's too cold in winter. What about a talent show?",
+          "That's an interesting idea! And the movie night? It's easy to organise, but maybe we won't make much money. What do you think?",
+          "Good point. So, which one shall we choose for our trip?"
+        ],
+        modelConversation: [
+          "Sam: Let's start with the bake sale. I think it's a good idea because everybody loves cakes. What do you think?",
+          "You: I agree with you because it's delicious and easy to prepare. Do you agree about the car wash?",
+          "Sam: OK, I see what you mean. I'm not sure about the car wash, because it's too cold in winter. What about a talent show?",
+          "You: That's a good idea because students can show their skills, and parents might buy tickets too.",
+          "Sam: That's an interesting idea! And the movie night? It's easy to organise, but maybe we won't make much money. What do you think?",
+          "You: I see your point, but a second-hand clothes sale could also be popular. What do you think?",
+          "Sam: Good point. So, which one shall we choose for our trip?",
+          "You: So, shall we choose the talent show? I think it's the best one because it's fun for everyone and can raise plenty of money."
+        ].join('\n')
+      },
+      {
+        id: 'teen_hangout_space',
+        subtitle: 'Collab for teenagers',
+        examiner: 'Your town wants to create a new place for teenagers. Here are some ideas. Talk together about the different ideas and decide which one is the best.',
+        options: [
+          { emoji: '🛹', label: 'skate park', shortLabel: 'skate park' },
+          { emoji: '🎸', label: 'music studio', shortLabel: 'music studio' },
+          { emoji: '🎮', label: 'gaming room', shortLabel: 'gaming room' },
+          { emoji: '🧗', label: 'climbing wall', shortLabel: 'climbing wall' },
+          { emoji: '☕', label: 'café with study tables', shortLabel: 'café & study' },
+          { emoji: '🏀', label: 'outdoor basketball court', shortLabel: 'basketball court' }
+        ],
+        turns: [
+          "Shall we start with the skate park? I think it's great because teenagers can do exercise outside. What do you think?",
+          "OK, I see what you mean. I'm not sure about the gaming room, because teenagers already play a lot at home. What about the music studio?",
+          "That's an interesting idea! And the café with study tables? It's useful, but maybe a bit boring. Do you agree?",
+          "Good point. So, which one shall we choose for our town?"
+        ],
+        modelConversation: [
+          "Sam: Shall we start with the skate park? I think it's great because teenagers can do exercise outside. What do you think?",
+          "You: That's a good idea because it's active and free to use. What about the gaming room?",
+          "Sam: OK, I see what you mean. I'm not sure about the gaming room, because teenagers already play a lot at home. What about the music studio?",
+          "You: I agree with you because young bands need a place to practise, although it might be expensive.",
+          "Sam: That's an interesting idea! And the café with study tables? It's useful, but maybe a bit boring. Do you agree?",
+          "You: I see your point, but an outdoor basketball court could also bring people together. Do you agree?",
+          "Sam: Good point. So, which one shall we choose for our town?",
+          "You: So, shall we choose the skate park? I think it's the best one because it's energetic, social, and great for our town."
+        ].join('\n')
+      }
+    ];
+
+    // B1 Preliminary Self-Check Criteria (Grammar & Vocabulary, Discourse Management, Pronunciation)
+    const SELF_CHECK_CRITERIA = [
+      {
+        id: 'gv_complete',
+        category: 'Grammar and Vocabulary',
+        text: 'I used complete sentences.',
+        yesComment: 'Clean full sentences! Love the confidence 🔥',
+        abitComment: 'Nice start! Try adding one extra detail to make your sentences even fuller ✨',
+        notYetTip: 'Try starting with "I usually..." or "I really like..." to build full sentences 💬'
+      },
+      {
+        id: 'gv_variety',
+        category: 'Grammar and Vocabulary',
+        text: 'I used different words, not always the same ones.',
+        yesComment: 'Awesome vocabulary variety! Keep it up 🌟',
+        abitComment: 'Good mix! Next time, swap "good" for words like "amazing", "relaxing", or "fun" 😉',
+        notYetTip: 'Try using synonyms like "awesome", "interesting", or "prefer" instead of repeating the same word 📚'
+      },
+      {
+        id: 'dm_pauses',
+        category: 'Discourse Management',
+        text: 'I spoke for the whole time without long pauses.',
+        yesComment: 'So smooth! Zero awkward silence 🎙️',
+        abitComment: 'Great flow! If you need a second to think, say "Well..." or "Let me think..." 💭',
+        notYetTip: 'Keep going with fillers like "Actually..." or "Well, I think..." instead of stopping completely ⏱️'
+      },
+      {
+        id: 'dm_reasons',
+        category: 'Discourse Management',
+        text: 'I gave reasons or examples (because..., for example...).',
+        yesComment: 'Great reasons! That made your answer super interesting 🔥',
+        abitComment: 'Nice! Add one quick "for example..." story next time to hook your fans 🙌',
+        notYetTip: 'Try adding "because..." or "for example..." to explain your ideas 💬'
+      },
+      {
+        id: 'dm_linking',
+        category: 'Discourse Management',
+        text: 'I used linking words (and, but, so, also...).',
+        yesComment: 'Your ideas connected so naturally! 10/10 💯',
+        abitComment: 'Good connection! Try throwing in "also" or "however" for extra B1 points 🚀',
+        notYetTip: 'Use simple linking words like "and", "but", "so", and "also" to join your ideas 🔗'
+      },
+      {
+        id: 'pr_clear',
+        category: 'Pronunciation',
+        text: 'When I listen to my recording, my words are clear and easy to understand.',
+        yesComment: 'Crystal clear voice! Easy to listen to 🎧',
+        abitComment: 'Very understandable! Slow down slightly on longer words to sound even clearer ✨',
+        notYetTip: 'Speak a little slower and stress the key words so every word sounds clear 🗣️'
+      }
+    ];
+
+    // Extra self-check criterion specifically for Part 2
+    const PART2_EXTRA_CRITERION = {
+      id: 'p2_details',
+      category: 'Discourse Management',
+      text: 'I talked about the people, the place and other things in the picture.',
+      yesComment: 'You described the whole post like a pro! 📸',
+      abitComment: 'Nice description! Don’t forget to mention the background or weather next time 🌤️',
+      notYetTip: 'Remember to cover all 3 things: the people, the place, and other objects around them 🧩'
+    };
+
+    // Part 4 questions & B1 model answers linked to each Part 3 situation
+    const PART4_QUESTIONS_BY_SITUATION = {
+      leo_phone: [
+        {
+          question: 'How much time do you spend on your phone every day?',
+          modelAnswer: 'In my opinion, I spend about two hours on my phone every day, mostly in the evening. For example, I check messages and watch short videos after finishing my homework.'
+        },
+        {
+          question: 'Do you think teenagers use their phones too much? Why?',
+          modelAnswer: 'I think teenagers sometimes use their phones too much because apps are designed to keep us scrolling. On the one hand, they are great for staying in touch; on the other hand, they can distract us from sleep.'
+        },
+        {
+          question: 'What do you like doing when you\'re not on your phone?',
+          modelAnswer: 'When I am not on my phone, I like playing football with my friends or cooking pasta with my family because it helps me switch off.'
+        },
+        {
+          question: 'Should phones be allowed at school? Why or why not?',
+          modelAnswer: 'That\'s a difficult question, but I think phones should stay in our bags during lessons because they cause distractions. However, having them switched off for emergencies makes sense.'
+        }
+      ],
+      school_trip_fundraiser: [
+        {
+          question: 'Do you like going on school trips? Why?',
+          modelAnswer: 'I think school trips are awesome because you learn outside the classroom and spend time with classmates in a relaxed way.'
+        },
+        {
+          question: 'What\'s the best trip you\'ve ever been on?',
+          modelAnswer: 'In my opinion, the best trip I have ever been on was a coastal science trip last year. For example, we explored the cliffs and had lunch by the sea.'
+        },
+        {
+          question: 'Is it a good idea for students to raise money for school activities?',
+          modelAnswer: 'I think it\'s a good idea because it teaches teamwork and responsibility. On the one hand, bake sales are fun; on the other hand, students shouldn\'t feel pressured if they can\'t spend money.'
+        },
+        {
+          question: 'Would you prefer a trip to a city or to the countryside? Why?',
+          modelAnswer: 'I\'m not sure, but I think I prefer a trip to a city because there are museums, markets, and lots of places to explore even if it rains.'
+        }
+      ],
+      teen_hangout_space: [
+        {
+          question: 'Where do you usually meet your friends?',
+          modelAnswer: 'We usually meet near the park benches or at a local café after school because it\'s easy to reach and cheap.'
+        },
+        {
+          question: 'What is there for teenagers to do in your town?',
+          modelAnswer: 'In my opinion, there are a few sports courts and a cinema, though there aren\'t many quiet places just to hang out or study together.'
+        },
+        {
+          question: 'Is it better to spend free time indoors or outdoors? Why?',
+          modelAnswer: 'On the one hand, being outdoors is healthier and fresher; on the other hand, indoors is better when the weather is terrible. I think a balance of both is best.'
+        },
+        {
+          question: 'What would you change in your town for young people?',
+          modelAnswer: 'That\'s a difficult question, but I would open a youth space with music gear, board games, and cheap snacks because teenagers need affordable places to meet.'
+        }
+      ]
+    };
+
+    // Extra self-check criterion specifically for Part 4
+    const PART4_EXTRA_CRITERION = {
+      id: 'p4_opinion_reasons',
+      category: 'Discourse Management',
+      text: 'I gave my opinion with reasons and examples.',
+      yesComment: 'Strong hot takes! Your reasons and examples made it super convincing 🔥',
+      abitComment: 'Good opinions! Add one concrete "for example..." next time to back them up ✨',
+      notYetTip: 'Try sharing your view with "In my opinion..." plus one reason or example 💡'
+    };
+
+    // Part 3 Interactive Communication criteria
+    const PART3_EXTRA_CRITERIA = [
+      {
+        id: 'ic_ask_opinion',
+        category: 'Interactive Communication',
+        text: 'I asked my partner\'s opinion.',
+        yesComment: 'Great teamwork! Asking Sam kept the chat flowing 🤝',
+        abitComment: 'Nice! Try adding "What do you think?" or "Do you agree?" at the end of a turn 💬',
+        notYetTip: 'In a collab, turn it back to your partner with "What do you think about...?" 🗣️'
+      },
+      {
+        id: 'ic_agree_disagree',
+        category: 'Interactive Communication',
+        text: 'I agreed or disagreed and gave reasons.',
+        yesComment: 'Strong B1 interaction! Clear opinions + reasons 🔥',
+        abitComment: 'Good start! Add a short "because..." after "I agree" or "I\'m not sure" ✨',
+        notYetTip: 'Try "I agree with you because..." or "I\'m not sure about that because..." 💡'
+      }
+    ];
+
+    // 4 original inline SVG scenes for Part 2 ("Describe the post")
+    const PART2_POSTS = [
+      {
+        id: 'study_session',
+        handle: '@study_squad',
+        avatar: '📚',
+        caption: 'Study session with my besties 📚 #friends',
+        alt: 'Three young people sitting at an outdoor table in a park, studying together.',
+        photoUrl: 'https://images.pexels.com/photos/37648131/pexels-photo-37648131.jpeg?auto=compress&cs=tinysrgb&w=800',
+        pageUrl: 'https://www.pexels.com/es-es/foto/amigos-socializando-al-aire-libre-en-uruguay-37648131/',
+        author: 'German Suarez',
+        modelAnswer: "In this picture I can see three young people. They're sitting at a table outside, maybe in a park, because I can see trees in the background. They're looking at some papers, so I think they're studying together. They're wearing casual clothes. They look relaxed and they seem to be good friends."
+      },
+      {
+        id: 'picnic_river',
+        handle: '@weekend_crew',
+        avatar: '☀️',
+        caption: 'Picnic day by the river ☀️ #weekend',
+        alt: 'A group of friends having a picnic outdoors, with a big bridge in the background.',
+        photoUrl: 'https://images.pexels.com/photos/8380020/pexels-photo-8380020.jpeg?auto=compress&cs=tinysrgb&w=800',
+        pageUrl: 'https://www.pexels.com/es-es/foto/comida-picnic-amigos-hombres-8380020/',
+        author: 'Kampus Production',
+        modelAnswer: "In this picture I can see six friends having a picnic. They're sitting on a red blanket on the grass, near the water. In the background there's a very long bridge. On the left, a girl with red hair is holding up her phone, so I think she's taking a selfie of the group. In the foreground there's a basket, some food and a football. It looks like a sunny day and they all look really happy."
+      },
+      {
+        id: 'selfie_park',
+        handle: '@good_vibes',
+        avatar: '🤳',
+        caption: 'Selfie time at the park 🤳 #goodvibes',
+        alt: 'A group of friends sitting on the grass in a park, having a picnic and taking a selfie.',
+        photoUrl: 'https://images.pexels.com/photos/35718046/pexels-photo-35718046.jpeg?auto=compress&cs=tinysrgb&w=800',
+        pageUrl: 'https://www.pexels.com/es-es/foto/disfrutando-de-momentos-de-tranquilidad-en-el-parque-donde-cada-momento-cuenta-una-historia-35718046/',
+        author: 'Alfatah Bilal Afdam',
+        modelAnswer: "In this picture I can see some friends in a park. They're sitting on the grass and having a picnic. One of them is holding a phone, so I think they're taking a selfie. In the background there are some trees. They're smiling, so they look happy."
+      },
+      {
+        id: 'concert_night',
+        handle: '@live_nights',
+        avatar: '🎶',
+        caption: 'Best night ever!!! 🎶 #concert',
+        alt: 'A crowd at a concert at night, with colourful stage lights. Many people are holding up their phones.',
+        photoUrl: 'https://images.pexels.com/photos/17146450/pexels-photo-17146450.jpeg?auto=compress&cs=tinysrgb&w=800',
+        pageUrl: 'https://www.pexels.com/es-es/foto/multitud-muchedumbre-musica-en-pie-17146450/',
+        author: 'Riccardo Vespa',
+        modelAnswer: "In this picture I can see a concert. There are lots of people and they're standing. In the background there's a stage with bright, colourful lights. Many people are holding up their phones, so I think they're recording videos. It looks like it's at night and the people are having a great time."
+      }
+    ];
+
+    // =========================================================
+    // 2. APPLICATION STATE
+    // =========================================================
+    const state = {
+      username: '',
+      avatar: '😎',
+      followers: 0,
+      mode: null, // 'exam' or 'practice'
+      currentMissionIndex: 0, // 0 to 3
+      // Part 1 session state
+      p1Questions: [],
+      p1Index: 0,
+      p1ShowingBackup: false,
+      // Part 2 session state
+      p2CurrentPost: null,
+      usedHelp: false, // Saved for future "Exam Pro" badge
+      // Part 3 session state
+      p3Index: 0,
+      p3UsedHelp: false,
+      p3CurrentSituation: null,
+      // Part 4 session state
+      p4Questions: [],
+      p4Index: 0,
+      p4UsedHelp: false,
+      // Recordings saved in memory for the current mission (for replay in Screen 4)
+      missionRecordings: [], // array of { label, question, url }
+      // Self-check state
+      currentCheckAnswers: {}, // { criterionId: 'yes' | 'abit' | 'notyet' }
+      notYetCriteria: [], // saved across the session for Screen 5 (Results)
+      // Examiner voice choice remembered during the session
+      selectedVoiceURI: ''
+    };
+
+    // Audio / recording state
+    let mediaRecorder = null;
+    let mediaStream = null;
+    let audioChunks = [];
+    let currentAudioUrl = null;
+    let timerInterval = null;
+    let secondsLeft = 30;
+    const MAX_SECONDS = 30;
+
+    // =========================================================
+    // 3. DOM ELEMENTS
+    // =========================================================
+    const screens = {
+      start: document.getElementById('screen-start'),
+      mission: document.getElementById('screen-mission'),
+      recording: document.getElementById('screen-recording'),
+      check: document.getElementById('screen-check'),
+      results: document.getElementById('screen-results')
+    };
+
+    const headerAvatarEmoji = document.getElementById('header-avatar-emoji');
+    const headerUsername = document.getElementById('header-username');
+    const headerFollowers = document.getElementById('header-followers');
+    const voiceSelect = document.getElementById('voice-select');
+    const btnTestVoice = document.getElementById('btn-test-voice');
+    const srAnnouncer = document.getElementById('sr-announcer');
+
+    const usernameInput = document.getElementById('username-input');
+    const usernameError = document.getElementById('username-error');
+    const avatarButtons = document.querySelectorAll('.avatar-option');
+
+    const practicePicker = document.getElementById('practice-picker');
+    const missionButtonsContainer = document.getElementById('mission-buttons-container');
+
+    // Screen 2 elements
+    const missionModeBadge = document.getElementById('mission-mode-badge');
+    const missionIcon = document.getElementById('mission-icon');
+    const missionPartLabel = document.getElementById('mission-part-label');
+    const missionTitle = document.getElementById('mission-title');
+    const missionDescription = document.getElementById('mission-description');
+    const missionTipsBox = document.getElementById('mission-tips-box');
+    const missionPlaceholderBox = document.getElementById('mission-placeholder-box');
+    const missionP2PhrasesBox = document.getElementById('mission-p2-phrases-box');
+    const missionP3PrepBox = document.getElementById('mission-p3-prep-box');
+    const missionP4PrepBox = document.getElementById('mission-p4-prep-box');
+
+    // Screen 3 elements
+    const recordingModeBadge = document.getElementById('recording-mode-badge');
+    const recordingProgressPill = document.getElementById('recording-progress-pill');
+    const part1Studio = document.getElementById('part1-studio');
+    const part2Studio = document.getElementById('part2-studio');
+    const part3Studio = document.getElementById('part3-studio');
+    const part4Studio = document.getElementById('part4-studio');
+    const genericRecordingStudio = document.getElementById('generic-recording-studio');
+    const recordingMissionSubtitle = document.getElementById('recording-mission-subtitle');
+
+    // Part 1 Studio elements
+    const voiceStatus = document.getElementById('voice-status');
+    const p1QuestionText = document.getElementById('p1-question-text');
+    const p1BackupIndicator = document.getElementById('p1-backup-indicator');
+    const micErrorBanner = document.getElementById('mic-error-banner');
+    const recDot = document.getElementById('rec-dot');
+    const recStatusLabel = document.getElementById('rec-status-label');
+    const recTimer = document.getElementById('rec-timer');
+    const recProgressBar = document.getElementById('rec-progress-bar');
+    const btnToggleRecord = document.getElementById('btn-toggle-record');
+    const playbackBox = document.getElementById('playback-box');
+    const audioPlayback = document.getElementById('audio-playback');
+    const btnP1NextQuestion = document.getElementById('btn-p1-next-question');
+
+    // Part 2 Studio elements
+    const p2PostAvatar = document.getElementById('p2-post-avatar');
+    const p2PostHandle = document.getElementById('p2-post-handle');
+    const p2SvgContainer = document.getElementById('p2-svg-container');
+    const p2PhotoCredit = document.getElementById('p2-photo-credit');
+    const p2PostCaption = document.getElementById('p2-post-caption');
+    const btnP2Help = document.getElementById('btn-p2-help');
+    const p2HelpPanel = document.getElementById('p2-help-panel');
+    const p2HelpIdeas = document.getElementById('p2-help-ideas');
+    const p2MicErrorBanner = document.getElementById('p2-mic-error-banner');
+    const p2RecDot = document.getElementById('p2-rec-dot');
+    const p2RecStatusLabel = document.getElementById('p2-rec-status-label');
+    const p2RecTimer = document.getElementById('p2-rec-timer');
+    const p2RecProgressBar = document.getElementById('p2-rec-progress-bar');
+    const btnP2ToggleRecord = document.getElementById('btn-p2-toggle-record');
+    const p2PlaybackBox = document.getElementById('p2-playback-box');
+    const p2AudioPlayback = document.getElementById('p2-audio-playback');
+
+    // Part 3 Studio elements
+    const p3VoiceStatus = document.getElementById('p3-voice-status');
+    const p3PartnerSubtitle = document.getElementById('p3-partner-subtitle');
+    const p3SamLine = document.getElementById('p3-sam-line');
+    const p3PrepSituationText = document.getElementById('p3-prep-situation-text');
+    const p3PrepOptionsGrid = document.getElementById('p3-prep-options-grid');
+    const p3ReminderGrid = document.getElementById('p3-reminder-grid');
+    const btnP3Help = document.getElementById('btn-p3-help');
+    const p3HelpPanel = document.getElementById('p3-help-panel');
+    const p3MicErrorBanner = document.getElementById('p3-mic-error-banner');
+    const p3RecDot = document.getElementById('p3-rec-dot');
+    const p3RecStatusLabel = document.getElementById('p3-rec-status-label');
+    const p3RecTimer = document.getElementById('p3-rec-timer');
+    const p3RecProgressBar = document.getElementById('p3-rec-progress-bar');
+    const btnP3ToggleRecord = document.getElementById('btn-p3-toggle-record');
+    const p3PlaybackBox = document.getElementById('p3-playback-box');
+    const p3AudioPlayback = document.getElementById('p3-audio-playback');
+    const btnP3NextTurn = document.getElementById('btn-p3-next-turn');
+
+    // Part 4 Studio elements
+    const p4VoiceStatus = document.getElementById('p4-voice-status');
+    const p4QuestionText = document.getElementById('p4-question-text');
+    const btnP4Help = document.getElementById('btn-p4-help');
+    const p4HelpPanel = document.getElementById('p4-help-panel');
+    const p4MicErrorBanner = document.getElementById('p4-mic-error-banner');
+    const p4RecDot = document.getElementById('p4-rec-dot');
+    const p4RecStatusLabel = document.getElementById('p4-rec-status-label');
+    const p4RecTimer = document.getElementById('p4-rec-timer');
+    const p4RecProgressBar = document.getElementById('p4-rec-progress-bar');
+    const btnP4ToggleRecord = document.getElementById('btn-p4-toggle-record');
+    const p4PlaybackBox = document.getElementById('p4-playback-box');
+    const p4AudioPlayback = document.getElementById('p4-audio-playback');
+    const btnP4NextQuestion = document.getElementById('btn-p4-next-question');
+
+    // Screen 4 elements
+    const checkModeBadge = document.getElementById('check-mode-badge');
+    const checkMissionSubtitle = document.getElementById('check-mission-subtitle');
+    const checkRecordingsList = document.getElementById('check-recordings-list');
+    const checkCriteriaContainer = document.getElementById('check-criteria-container');
+    const checkErrorMsg = document.getElementById('check-error-msg');
+    const btnConfirmCheck = document.getElementById('btn-confirm-check');
+    const communityReactionCard = document.getElementById('community-reaction-card');
+    const reactionLikes = document.getElementById('reaction-likes');
+    const reactionFollowers = document.getElementById('reaction-followers');
+    const reactionCommentsList = document.getElementById('reaction-comments-list');
+    const btnListenModel = document.getElementById('btn-listen-model');
+    const modelAnswerBox = document.getElementById('model-answer-box');
+    const modelAnswerQuestion = document.getElementById('model-answer-question');
+    const modelAnswerText = document.getElementById('model-answer-text');
+    const btnAfterCheck = document.getElementById('btn-after-check');
+
+    // Screen 5 (Results) elements
+    const resultsFollowers = document.getElementById('results-followers');
+    const resultsLevelBadge = document.getElementById('results-level-badge');
+    const resultsLevelEncouragement = document.getElementById('results-level-encouragement');
+    const resultsBadgeCard = document.getElementById('results-badge-card');
+    const resultsBadgeStatus = document.getElementById('results-badge-status');
+    const resultsTipsContainer = document.getElementById('results-tips-container');
+
+
+    // =========================================================
+    // 4. HELPER FUNCTIONS
+    // =========================================================
+    function announce(message) {
+      srAnnouncer.textContent = '';
+      setTimeout(() => {
+        srAnnouncer.textContent = message;
+      }, 50);
+    }
+
+    function updateHeader() {
+      headerAvatarEmoji.textContent = state.avatar;
+      headerUsername.textContent = state.username ? `@${state.username}` : '@new_creator';
+      headerFollowers.textContent = state.followers;
+    }
+
+    function showScreen(screenKey, focusHeadingId) {
+      // Stop speech or recording if leaving the recording screen
+      if (screenKey !== 'recording') {
+        stopSpeech();
+        stopRecordingIfActive();
+      }
+
+      Object.values(screens).forEach(el => {
+        el.classList.add('hidden');
+        el.classList.remove('flex', 'screen-enter');
+      });
+
+      const target = screens[screenKey];
+      target.classList.remove('hidden');
+      target.classList.add('flex', 'screen-enter');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (focusHeadingId) {
+        const heading = document.getElementById(focusHeadingId);
+        if (heading) {
+          heading.setAttribute('tabindex', '-1');
+          heading.focus({ preventScroll: true });
+        }
+      }
+    }
+
+    function validateUsername() {
+      const cleaned = usernameInput.value.trim().replace(/^@+/, '');
+      if (!cleaned) {
+        usernameError.classList.remove('hidden');
+        usernameInput.focus();
+        announce('Please write a username before you start.');
+        return false;
+      }
+      usernameError.classList.add('hidden');
+      state.username = cleaned;
+      updateHeader();
+      return true;
+    }
+
+    function pickFourRandomQuestions() {
+      const pool = [...PART1_QUESTIONS];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, 4);
+    }
+
+    function formatTime(secs) {
+      const m = Math.floor(secs / 60);
+      const s = secs % 60;
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function getActiveCriteria() {
+      const m = MISSIONS[state.currentMissionIndex];
+      if (m && m.part === 2) {
+        return [...SELF_CHECK_CRITERIA, PART2_EXTRA_CRITERION];
+      }
+      if (m && m.part === 3) {
+        return [...SELF_CHECK_CRITERIA, ...PART3_EXTRA_CRITERIA];
+      }
+      if (m && m.part === 4) {
+        return [...SELF_CHECK_CRITERIA, PART4_EXTRA_CRITERION];
+      }
+      return SELF_CHECK_CRITERIA;
+    }
+
+    // =========================================================
+    // 5. WEB SPEECH API (EXAMINER & SAM VOICES)
+    // =========================================================
+    let availableVoices = [];
+
+    function scoreVoice(v) {
+      const name = (v.name || '').toLowerCase();
+      const lang = (v.lang || '').toLowerCase();
+      if (name.includes('natural') || name.includes('online')) return 100;
+      if (name.includes('google uk english')) return 80;
+      if (lang === 'en-gb' || lang.startsWith('en-gb')) return 60;
+      if (lang.startsWith('en')) return 40;
+      return 0;
+    }
+
+    function populateVoiceList() {
+      if (!('speechSynthesis' in window)) {
+        voiceSelect.innerHTML = '<option value="">Voice not supported</option>';
+        return;
+      }
+      const voices = window.speechSynthesis.getVoices() || [];
+      availableVoices = voices
+        .filter(v => (v.lang || '').toLowerCase().startsWith('en'))
+        .sort((a, b) => scoreVoice(b) - scoreVoice(a));
+
+      voiceSelect.innerHTML = '';
+      if (availableVoices.length === 0) {
+        voiceSelect.innerHTML = '<option value="">No English voices found</option>';
+        return;
+      }
+
+      availableVoices.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.voiceURI;
+        opt.textContent = `${v.name} (${v.lang})`;
+        voiceSelect.appendChild(opt);
+      });
+
+      if (state.selectedVoiceURI && availableVoices.some(v => v.voiceURI === state.selectedVoiceURI)) {
+        voiceSelect.value = state.selectedVoiceURI;
+      } else {
+        state.selectedVoiceURI = availableVoices[0].voiceURI;
+        voiceSelect.value = state.selectedVoiceURI;
+      }
+    }
+
+    function getSelectedVoice() {
+      if (!availableVoices.length) return null;
+      return availableVoices.find(v => v.voiceURI === state.selectedVoiceURI) || availableVoices[0];
+    }
+
+    function getSamVoice() {
+      const examinerVoice = getSelectedVoice();
+      if (!availableVoices.length) return null;
+      if (availableVoices.length === 1) return examinerVoice;
+      const other = availableVoices.find(v => v.voiceURI !== (examinerVoice && examinerVoice.voiceURI));
+      return other || examinerVoice;
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (voiceStatus) voiceStatus.textContent = '';
+      if (p3VoiceStatus) p3VoiceStatus.textContent = '';
+      if (p4VoiceStatus) p4VoiceStatus.textContent = '';
+    }
+
+    function speakText(text, speaker = 'examiner') {
+      if (!('speechSynthesis' in window)) return;
+      stopSpeech();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-GB';
+      utterance.rate = 0.9;
+      const chosen = speaker === 'sam' ? getSamVoice() : getSelectedVoice();
+      if (chosen) utterance.voice = chosen;
+
+      const statusEl = speaker === 'sam'
+        ? p3VoiceStatus
+        : (screens.recording && !screens.recording.classList.contains('hidden') && part4Studio && !part4Studio.classList.contains('hidden')
+            ? p4VoiceStatus
+            : voiceStatus);
+      utterance.onstart = () => {
+        if (statusEl) statusEl.textContent = 'Speaking...';
+      };
+      utterance.onend = () => {
+        if (statusEl) statusEl.textContent = '';
+      };
+      utterance.onerror = () => {
+        if (statusEl) statusEl.textContent = '';
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    if ('speechSynthesis' in window) {
+      populateVoiceList();
+      window.speechSynthesis.onvoiceschanged = populateVoiceList;
+    }
+
+    // =========================================================
+    // 6. FAKE FANS & AUDIO RECORDING HELPERS
+    // =========================================================
+    const FAKE_FANS = [
+      { handle: '@sarah_b1', avatar: '🌟' },
+      { handle: '@leo_vlogs', avatar: '🎮' },
+      { handle: '@mia_music', avatar: '🎧' },
+      { handle: '@alex_sports', avatar: '⚽' },
+      { handle: '@chloe_studies', avatar: '📚' }
+    ];
+
+    function stopRecordingIfActive() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        try {
+          mediaRecorder.stop();
+        } catch (e) {
+          // Ignore if already stopped
+        }
+      }
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+    }
+
+    function resetRecorderUI() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      secondsLeft = MAX_SECONDS;
+      recTimer.textContent = formatTime(secondsLeft);
+      recProgressBar.style.width = '100%';
+      recDot.classList.add('hidden');
+      recStatusLabel.textContent = 'Ready to record (30s max)';
+      btnToggleRecord.innerHTML = '<span aria-hidden="true">🎙️</span> Start recording';
+      btnToggleRecord.classList.remove('bg-slate-700', 'border-slate-400', 'hover:bg-slate-600');
+      btnToggleRecord.classList.add('bg-rose-600', 'border-rose-400', 'hover:bg-rose-500');
+      playbackBox.classList.add('hidden');
+      if (currentAudioUrl) {
+        URL.revokeObjectURL(currentAudioUrl);
+        currentAudioUrl = null;
+      }
+      audioPlayback.removeAttribute('src');
+    }
+
+    async function startRecording() {
+      stopSpeech();
+      micErrorBanner.classList.add('hidden');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        micErrorBanner.classList.remove('hidden');
+        recStatusLabel.textContent = 'Say your answer out loud!';
+        announce('Microphone not available. You can still practise out loud and continue.');
+        return;
+      }
+
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(mediaStream);
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          recDot.classList.add('hidden');
+          recStatusLabel.textContent = 'Answer saved on this device!';
+          btnToggleRecord.innerHTML = '<span aria-hidden="true">🔁</span> Record again';
+          btnToggleRecord.classList.remove('bg-slate-700', 'border-slate-400', 'hover:bg-slate-600');
+          btnToggleRecord.classList.add('bg-rose-600', 'border-rose-400', 'hover:bg-rose-500');
+
+          if (audioChunks.length > 0) {
+            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+            if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
+            currentAudioUrl = URL.createObjectURL(blob);
+            audioPlayback.src = currentAudioUrl;
+            playbackBox.classList.remove('hidden');
+
+            const qObj = state.p1Questions[state.p1Index];
+            const savedUrl = URL.createObjectURL(blob);
+            const existingIdx = state.missionRecordings.findIndex(r => r.index === state.p1Index);
+            const recEntry = {
+              index: state.p1Index,
+              label: `Question ${state.p1Index + 1} of 4`,
+              question: state.p1ShowingBackup ? qObj.backup : qObj.question,
+              url: savedUrl
+            };
+            if (existingIdx >= 0) {
+              URL.revokeObjectURL(state.missionRecordings[existingIdx].url);
+              state.missionRecordings[existingIdx] = recEntry;
+            } else {
+              state.missionRecordings.push(recEntry);
+            }
+          }
+
+          if (mediaStream) {
+            mediaStream.getTracks().forEach(t => t.stop());
+            mediaStream = null;
+          }
+          announce('Recording finished. You can listen to your answer now.');
+        };
+
+        if (currentAudioUrl) {
+          URL.revokeObjectURL(currentAudioUrl);
+          currentAudioUrl = null;
+        }
+        playbackBox.classList.add('hidden');
+        secondsLeft = MAX_SECONDS;
+        recTimer.textContent = formatTime(secondsLeft);
+        recProgressBar.style.width = '100%';
+
+        mediaRecorder.start();
+
+        recDot.classList.remove('hidden');
+        recStatusLabel.textContent = 'Recording... speak clearly!';
+        btnToggleRecord.innerHTML = '<span aria-hidden="true">⏹️</span> Stop';
+        btnToggleRecord.classList.remove('bg-rose-600', 'border-rose-400', 'hover:bg-rose-500');
+        btnToggleRecord.classList.add('bg-slate-700', 'border-slate-400', 'hover:bg-slate-600');
+        announce('Recording started. You have 30 seconds.');
+
+        timerInterval = setInterval(() => {
+          secondsLeft -= 1;
+          recTimer.textContent = formatTime(secondsLeft);
+          recProgressBar.style.width = `${(secondsLeft / MAX_SECONDS) * 100}%`;
+          if (secondsLeft <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            stopRecordingIfActive();
+          }
+        }, 1000);
+      } catch (err) {
+        micErrorBanner.classList.remove('hidden');
+        recStatusLabel.textContent = 'Say your answer out loud!';
+        announce('Microphone access denied. No problem, you can continue without recording.');
+      }
+    }
+
+    function resetPart2RecorderUI() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      secondsLeft = 60;
+      p2RecTimer.textContent = formatTime(secondsLeft);
+      p2RecProgressBar.style.width = '100%';
+      p2RecDot.classList.add('hidden');
+      p2RecStatusLabel.textContent = 'Ready to record (1:00 max)';
+      btnP2ToggleRecord.innerHTML = '<span aria-hidden="true">🎙️</span> Start recording';
+      btnP2ToggleRecord.classList.remove('bg-slate-700', 'border-slate-400', 'hover:bg-slate-600');
+      btnP2ToggleRecord.classList.add('bg-rose-600', 'border-rose-400', 'hover:bg-rose-500');
+      p2PlaybackBox.classList.add('hidden');
+      if (currentAudioUrl) {
+        URL.revokeObjectURL(currentAudioUrl);
+        currentAudioUrl = null;
+      }
+      p2AudioPlayback.removeAttribute('src');
+    }
+
+    async function startPart2Recording() {
+      stopSpeech();
+      p2MicErrorBanner.classList.add('hidden');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        p2MicErrorBanner.classList.remove('hidden');
+        p2RecStatusLabel.textContent = 'Describe the post out loud!';
+        announce('Microphone not available. You can still practise out loud and continue.');
+        return;
+      }
+
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(mediaStream);
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          p2RecDot.classList.add('hidden');
+          p2RecStatusLabel.textContent = 'Description saved on this device!';
+          btnP2ToggleRecord.innerHTML = '<span aria-hidden="true">🔁</span> Record again';
+          btnP2ToggleRecord.classList.remove('bg-slate-700', 'border-slate-400', 'hover:bg-slate-600');
+          btnP2ToggleRecord.classList.add('bg-rose-600', 'border-rose-400', 'hover:bg-rose-500');
+
+          if (audioChunks.length > 0) {
+            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+            if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
+            currentAudioUrl = URL.createObjectURL(blob);
+            p2AudioPlayback.src = currentAudioUrl;
+            p2PlaybackBox.classList.remove('hidden');
+
+            const savedUrl = URL.createObjectURL(blob);
+            state.missionRecordings.forEach(r => URL.revokeObjectURL(r.url));
+            state.missionRecordings = [{
+              index: 0,
+              label: 'Describe the post (Part 2)',
+              question: state.p2CurrentPost ? state.p2CurrentPost.caption : 'Post description',
+              url: savedUrl
+            }];
+          }
+
+          if (mediaStream) {
+            mediaStream.getTracks().forEach(t => t.stop());
+            mediaStream = null;
+          }
+          announce('Recording finished. You can listen to your description now.');
+        };
+
+        if (currentAudioUrl) {
+          URL.revokeObjectURL(currentAudioUrl);
+          currentAudioUrl = null;
+        }
+        p2PlaybackBox.classList.add('hidden');
+        secondsLeft = 60;
+        p2RecTimer.textContent = formatTime(secondsLeft);
+        p2RecProgressBar.style.width = '100%';
+
+        mediaRecorder.start();
+
+        p2RecDot.classList.remove('hidden');
+        p2RecStatusLabel.textContent = 'Recording... describe the post!';
+        btnP2ToggleRecord.innerHTML = '<span aria-hidden="true">⏹️</span> Stop';
+        btnP2ToggleRecord.classList.remove('bg-rose-600', 'border-rose-400', 'hover:bg-rose-500');
+        btnP2ToggleRecord.classList.add('bg-slate-700', 'border-slate-400', 'hover:bg-slate-600');
+        announce('Recording started. You have 1 minute.');
+
+        timerInterval = setInterval(() => {
+          secondsLeft -= 1;
+          p2RecTimer.textContent = formatTime(secondsLeft);
+          p2RecProgressBar.style.width = `${(secondsLeft / 60) * 100}%`;
+          if (secondsLeft <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            stopRecordingIfActive();
+          }
+        }, 1000);
+      } catch (err) {
+        p2MicErrorBanner.classList.remove('hidden');
+        p2RecStatusLabel.textContent = 'Describe the post out loud!';
+        announce('Microphone access denied. No problem, you can continue without recording.');
+      }
+    }
+
+    function resetPart3RecorderUI() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      secondsLeft = 40;
+      p3RecTimer.textContent = formatTime(secondsLeft);
+      p3RecProgressBar.style.width = '100%';
+      p3RecDot.classList.add('hidden');
+      p3RecStatusLabel.textContent = 'Ready to record (0:40 max)';
+      btnP3ToggleRecord.innerHTML = '<span aria-hidden="true">🎙️</span> Start recording';
+      btnP3ToggleRecord.classList.remove('bg-slate-700', 'border-slate-400', 'hover:bg-slate-600');
+      btnP3ToggleRecord.classList.add('bg-rose-600', 'border-rose-400', 'hover:bg-rose-500');
+      p3PlaybackBox.classList.add('hidden');
+      if (currentAudioUrl) {
+        URL.revokeObjectURL(currentAudioUrl);
+        currentAudioUrl = null;
+      }
+      p3AudioPlayback.removeAttribute('src');
+    }
+
+    async function startPart3Recording() {
+      stopSpeech();
+      p3MicErrorBanner.classList.add('hidden');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        p3MicErrorBanner.classList.remove('hidden');
+        p3RecStatusLabel.textContent = 'Reply to Sam out loud!';
+        announce('Microphone not available. You can still practise out loud and continue.');
+        return;
+      }
+
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(mediaStream);
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          p3RecDot.classList.add('hidden');
+          p3RecStatusLabel.textContent = 'Reply saved on this device!';
+          btnP3ToggleRecord.innerHTML = '<span aria-hidden="true">🔁</span> Record again';
+          btnP3ToggleRecord.classList.remove('bg-slate-700', 'border-slate-400', 'hover:bg-slate-600');
+          btnP3ToggleRecord.classList.add('bg-rose-600', 'border-rose-400', 'hover:bg-rose-500');
+
+          if (audioChunks.length > 0) {
+            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+            if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
+            currentAudioUrl = URL.createObjectURL(blob);
+            p3AudioPlayback.src = currentAudioUrl;
+            p3PlaybackBox.classList.remove('hidden');
+
+            const savedUrl = URL.createObjectURL(blob);
+            const existingIdx = state.missionRecordings.findIndex(r => r.index === state.p3Index);
+            const activeTurns = getActivePart3Situation().turns;
+            const recEntry = {
+              index: state.p3Index,
+              label: `Turn ${state.p3Index + 1} of 4`,
+              question: activeTurns[state.p3Index],
+              url: savedUrl
+            };
+            if (existingIdx >= 0) {
+              URL.revokeObjectURL(state.missionRecordings[existingIdx].url);
+              state.missionRecordings[existingIdx] = recEntry;
+            } else {
+              state.missionRecordings.push(recEntry);
+            }
+          }
+
+          if (mediaStream) {
+            mediaStream.getTracks().forEach(t => t.stop());
+            mediaStream = null;
+          }
+          announce('Recording finished. You can listen to your reply now.');
+        };
+
+        if (currentAudioUrl) {
+          URL.revokeObjectURL(currentAudioUrl);
+          currentAudioUrl = null;
+        }
+        p3PlaybackBox.classList.add('hidden');
+        secondsLeft = 40;
+        p3RecTimer.textContent = formatTime(secondsLeft);
+        p3RecProgressBar.style.width = '100%';
+
+        mediaRecorder.start();
+
+        p3RecDot.classList.remove('hidden');
+        p3RecStatusLabel.textContent = 'Recording... talk with Sam!';
+        btnP3ToggleRecord.innerHTML = '<span aria-hidden="true">⏹️</span> Stop';
+        btnP3ToggleRecord.classList.remove('bg-rose-600', 'border-rose-400', 'hover:bg-rose-500');
+        btnP3ToggleRecord.classList.add('bg-slate-700', 'border-slate-400', 'hover:bg-slate-600');
+        announce('Recording started. You have 40 seconds.');
+
+        timerInterval = setInterval(() => {
+          secondsLeft -= 1;
+          p3RecTimer.textContent = formatTime(secondsLeft);
+          p3RecProgressBar.style.width = `${(secondsLeft / 40) * 100}%`;
+          if (secondsLeft <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            stopRecordingIfActive();
+          }
+        }, 1000);
+      } catch (err) {
+        p3MicErrorBanner.classList.remove('hidden');
+        p3RecStatusLabel.textContent = 'Reply to Sam out loud!';
+        announce('Microphone access denied. No problem, you can continue without recording.');
+      }
+    }
+
+    function resetPart4RecorderUI() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      secondsLeft = MAX_SECONDS;
+      p4RecTimer.textContent = formatTime(secondsLeft);
+      p4RecProgressBar.style.width = '100%';
+      p4RecDot.classList.add('hidden');
+      p4RecStatusLabel.textContent = 'Ready to record (30s max)';
+      btnP4ToggleRecord.innerHTML = '<span aria-hidden="true">🎙️</span> Start recording';
+      btnP4ToggleRecord.classList.remove('bg-slate-700', 'border-slate-400', 'hover:bg-slate-600');
+      btnP4ToggleRecord.classList.add('bg-rose-600', 'border-rose-400', 'hover:bg-rose-500');
+      p4PlaybackBox.classList.add('hidden');
+      if (currentAudioUrl) {
+        URL.revokeObjectURL(currentAudioUrl);
+        currentAudioUrl = null;
+      }
+      p4AudioPlayback.removeAttribute('src');
+    }
+
+    async function startPart4Recording() {
+      stopSpeech();
+      p4MicErrorBanner.classList.add('hidden');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        p4MicErrorBanner.classList.remove('hidden');
+        p4RecStatusLabel.textContent = 'Give your opinion out loud!';
+        announce('Microphone not available. You can still practise out loud and continue.');
+        return;
+      }
+
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(mediaStream);
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          p4RecDot.classList.add('hidden');
+          p4RecStatusLabel.textContent = 'Opinion saved on this device!';
+          btnP4ToggleRecord.innerHTML = '<span aria-hidden="true">🔁</span> Record again';
+          btnP4ToggleRecord.classList.remove('bg-slate-700', 'border-slate-400', 'hover:bg-slate-600');
+          btnP4ToggleRecord.classList.add('bg-rose-600', 'border-rose-400', 'hover:bg-rose-500');
+
+          if (audioChunks.length > 0) {
+            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+            if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
+            currentAudioUrl = URL.createObjectURL(blob);
+            p4AudioPlayback.src = currentAudioUrl;
+            p4PlaybackBox.classList.remove('hidden');
+
+            const qObj = state.p4Questions[state.p4Index];
+            const savedUrl = URL.createObjectURL(blob);
+            const existingIdx = state.missionRecordings.findIndex(r => r.index === state.p4Index);
+            const recEntry = {
+              index: state.p4Index,
+              label: `Question ${state.p4Index + 1} of 4`,
+              question: qObj ? qObj.question : 'Hot take question',
+              url: savedUrl
+            };
+            if (existingIdx >= 0) {
+              URL.revokeObjectURL(state.missionRecordings[existingIdx].url);
+              state.missionRecordings[existingIdx] = recEntry;
+            } else {
+              state.missionRecordings.push(recEntry);
+            }
+          }
+
+          if (mediaStream) {
+            mediaStream.getTracks().forEach(t => t.stop());
+            mediaStream = null;
+          }
+          announce('Recording finished. You can listen to your opinion now.');
+        };
+
+        if (currentAudioUrl) {
+          URL.revokeObjectURL(currentAudioUrl);
+          currentAudioUrl = null;
+        }
+        p4PlaybackBox.classList.add('hidden');
+        secondsLeft = MAX_SECONDS;
+        p4RecTimer.textContent = formatTime(secondsLeft);
+        p4RecProgressBar.style.width = '100%';
+
+        mediaRecorder.start();
+
+        p4RecDot.classList.remove('hidden');
+        p4RecStatusLabel.textContent = 'Recording... share your opinion!';
+        btnP4ToggleRecord.innerHTML = '<span aria-hidden="true">⏹️</span> Stop';
+        btnP4ToggleRecord.classList.remove('bg-rose-600', 'border-rose-400', 'hover:bg-rose-500');
+        btnP4ToggleRecord.classList.add('bg-slate-700', 'border-slate-400', 'hover:bg-slate-600');
+        announce('Recording started. You have 30 seconds.');
+
+        timerInterval = setInterval(() => {
+          secondsLeft -= 1;
+          p4RecTimer.textContent = formatTime(secondsLeft);
+          p4RecProgressBar.style.width = `${(secondsLeft / MAX_SECONDS) * 100}%`;
+          if (secondsLeft <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            stopRecordingIfActive();
+          }
+        }, 1000);
+      } catch (err) {
+        p4MicErrorBanner.classList.remove('hidden');
+        p4RecStatusLabel.textContent = 'Give your opinion out loud!';
+        announce('Microphone access denied. No problem, you can continue without recording.');
+      }
+    }
+
+    // =========================================================
+    // 7. PART 1 & PART 3 TURN RENDERERS
+    // =========================================================
+    function pickRandomPart3Situation() {
+      const currentId = state.p3CurrentSituation ? state.p3CurrentSituation.id : null;
+      const candidates = PART3_SITUATIONS.filter(s => s.id !== currentId);
+      const pool = candidates.length > 0 ? candidates : PART3_SITUATIONS;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function getActivePart3Situation() {
+      if (!state.p3CurrentSituation) {
+        state.p3CurrentSituation = PART3_SITUATIONS[0];
+      }
+      return state.p3CurrentSituation;
+    }
+
+    function renderPart3SituationUI(situation) {
+      if (p3PrepSituationText) {
+        p3PrepSituationText.textContent = situation.examiner;
+      }
+      if (p3PartnerSubtitle) {
+        p3PartnerSubtitle.textContent = situation.subtitle;
+      }
+      if (p3PrepOptionsGrid) {
+        p3PrepOptionsGrid.innerHTML = situation.options.map(opt => `
+          <div class="bg-slate-800 border-2 border-slate-700 rounded-2xl p-3.5 text-center flex flex-col items-center gap-1.5">
+            <span class="text-4xl" aria-hidden="true">${opt.emoji}</span>
+            <span class="text-sm font-bold text-white">${opt.label}</span>
+          </div>
+        `).join('');
+      }
+      if (p3ReminderGrid) {
+        p3ReminderGrid.innerHTML = situation.options.map(opt => `
+          <div class="bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-2 flex items-center gap-2">
+            <span class="text-lg" aria-hidden="true">${opt.emoji}</span>
+            <span class="font-bold text-slate-100 truncate">${opt.shortLabel}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function loadPart1Question() {
+      stopRecordingIfActive();
+      resetRecorderUI();
+      state.p1ShowingBackup = false;
+      p1BackupIndicator.classList.add('hidden');
+      micErrorBanner.classList.add('hidden');
+
+      const qObj = state.p1Questions[state.p1Index];
+      const qNum = state.p1Index + 1;
+      recordingProgressPill.textContent = `Question ${qNum} of 4`;
+      p1QuestionText.textContent = qObj.question;
+
+      btnP1NextQuestion.textContent = qNum < 4 ? 'Next question →' : 'Finish & Self-check →';
+
+      // Speak automatically in en-GB
+      speakText(qObj.question);
+      announce(`Question ${qNum} of 4: ${qObj.question}`);
+    }
+
+    function loadPart3Turn() {
+      stopRecordingIfActive();
+      resetPart3RecorderUI();
+      p3MicErrorBanner.classList.add('hidden');
+
+      const situation = getActivePart3Situation();
+      const turnNum = state.p3Index + 1;
+      const line = situation.turns[state.p3Index];
+      recordingProgressPill.textContent = `Turn ${turnNum} of 4`;
+      p3SamLine.textContent = line;
+      btnP3NextTurn.textContent = turnNum < situation.turns.length ? 'Next turn →' : 'Finish & Self-check →';
+
+      speakText(line, 'sam');
+      announce(`Turn ${turnNum} of 4. Sam says: ${line}`);
+    }
+
+    function loadPart4Question() {
+      stopRecordingIfActive();
+      resetPart4RecorderUI();
+      p4MicErrorBanner.classList.add('hidden');
+
+      const qObj = state.p4Questions[state.p4Index];
+      const qNum = state.p4Index + 1;
+      recordingProgressPill.textContent = `Question ${qNum} of 4`;
+      p4QuestionText.textContent = qObj.question;
+
+      btnP4NextQuestion.textContent = qNum < state.p4Questions.length ? 'Next question →' : 'Finish & Self-check →';
+
+      speakText(qObj.question);
+      announce(`Question ${qNum} of 4: ${qObj.question}`);
+    }
+
+    // =========================================================
+    // 8. SCREEN NAVIGATION FUNCTIONS
+    // =========================================================
+    function renderPracticeMissionButtons() {
+      missionButtonsContainer.innerHTML = '';
+      MISSIONS.forEach((mission, index) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-pop w-full flex items-center gap-4 text-left p-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 hover:border-cyan-400 transition-all cursor-pointer';
+        btn.innerHTML = `
+          <span class="text-3xl shrink-0" aria-hidden="true">${mission.icon}</span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-xs font-extrabold uppercase tracking-wider text-cyan-400">Part ${mission.part}</span>
+            <span class="block text-lg font-extrabold text-white">${mission.title}</span>
+          </span>
+          <span class="text-xl text-slate-400" aria-hidden="true">→</span>
+        `;
+        btn.addEventListener('click', () => {
+          state.mode = 'practice';
+          state.currentMissionIndex = index;
+          openMissionScreen();
+        });
+        missionButtonsContainer.appendChild(btn);
+      });
+    }
+
+    function openMissionScreen() {
+      const m = MISSIONS[state.currentMissionIndex];
+      const badgeText = state.mode === 'exam'
+        ? `Exam mode • Part ${m.part} of 4`
+        : `Practice mode • Part ${m.part}`;
+
+      missionModeBadge.textContent = badgeText;
+      missionIcon.textContent = m.icon;
+      missionPartLabel.textContent = `Part ${m.part}`;
+      missionTitle.textContent = m.title;
+      missionDescription.textContent = m.description;
+
+      if (m.part === 1) {
+        missionTipsBox.classList.remove('hidden');
+        missionP2PhrasesBox.classList.add('hidden');
+        missionP3PrepBox.classList.add('hidden');
+        missionP4PrepBox.classList.add('hidden');
+        missionPlaceholderBox.classList.add('hidden');
+      } else if (m.part === 2) {
+        missionTipsBox.classList.add('hidden');
+        missionP2PhrasesBox.classList.remove('hidden');
+        missionP3PrepBox.classList.add('hidden');
+        missionP4PrepBox.classList.add('hidden');
+        missionPlaceholderBox.classList.add('hidden');
+        speakText('Here is your post. Please tell us what you can see in the picture.');
+      } else if (m.part === 3) {
+        missionTipsBox.classList.add('hidden');
+        missionP2PhrasesBox.classList.add('hidden');
+        missionP3PrepBox.classList.remove('hidden');
+        missionP4PrepBox.classList.add('hidden');
+        missionPlaceholderBox.classList.add('hidden');
+        state.p3CurrentSituation = pickRandomPart3Situation();
+        renderPart3SituationUI(state.p3CurrentSituation);
+        speakText(state.p3CurrentSituation.examiner);
+      } else if (m.part === 4) {
+        missionTipsBox.classList.add('hidden');
+        missionP2PhrasesBox.classList.add('hidden');
+        missionP3PrepBox.classList.add('hidden');
+        missionP4PrepBox.classList.remove('hidden');
+        missionPlaceholderBox.classList.add('hidden');
+        speakText("Now let's talk about your opinions.");
+      } else {
+        missionTipsBox.classList.add('hidden');
+        missionP2PhrasesBox.classList.add('hidden');
+        missionP3PrepBox.classList.add('hidden');
+        missionP4PrepBox.classList.add('hidden');
+        missionPlaceholderBox.classList.remove('hidden');
+      }
+
+      showScreen('mission', 'mission-title');
+      announce(`Opened Part ${m.part}: ${m.title}`);
+    }
+
+    function openRecordingScreen() {
+      const m = MISSIONS[state.currentMissionIndex];
+      recordingModeBadge.textContent = state.mode === 'exam'
+        ? `Exam mode • Part ${m.part} of 4`
+        : `Practice mode • Part ${m.part}`;
+
+      // Hide all studios first
+      part1Studio.classList.add('hidden');
+      part1Studio.classList.remove('flex');
+      part2Studio.classList.add('hidden');
+      part2Studio.classList.remove('flex');
+      part3Studio.classList.add('hidden');
+      part3Studio.classList.remove('flex');
+      part4Studio.classList.add('hidden');
+      part4Studio.classList.remove('flex');
+      genericRecordingStudio.classList.add('hidden');
+      genericRecordingStudio.classList.remove('flex');
+
+      if (m.part === 1) {
+        part1Studio.classList.remove('hidden');
+        part1Studio.classList.add('flex');
+        recordingProgressPill.classList.remove('hidden');
+
+        // Clear previous mission recordings from memory
+        state.missionRecordings.forEach(r => URL.revokeObjectURL(r.url));
+        state.missionRecordings = [];
+
+        state.p1Questions = pickFourRandomQuestions();
+        state.p1Index = 0;
+        showScreen('recording', 'p1-question-text');
+        loadPart1Question();
+      } else if (m.part === 2) {
+        part2Studio.classList.remove('hidden');
+        part2Studio.classList.add('flex');
+        recordingProgressPill.classList.remove('hidden');
+        recordingProgressPill.textContent = '1 minute';
+
+        // Clear previous mission recordings from memory
+        state.missionRecordings.forEach(r => URL.revokeObjectURL(r.url));
+        state.missionRecordings = [];
+
+        // Pick a random post
+        state.p2CurrentPost = PART2_POSTS[Math.floor(Math.random() * PART2_POSTS.length)];
+        p2PostAvatar.textContent = state.p2CurrentPost.avatar;
+        p2PostHandle.textContent = state.p2CurrentPost.handle;
+        p2PostCaption.textContent = state.p2CurrentPost.caption;
+        p2SvgContainer.innerHTML = `
+          <img
+            src="${state.p2CurrentPost.photoUrl}"
+            alt="${state.p2CurrentPost.alt}"
+            class="w-full h-full object-cover"
+            loading="lazy"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div style="display:none;" class="w-full h-full bg-slate-700 text-slate-200 p-6 text-center items-center justify-center text-sm font-medium">
+            ${state.p2CurrentPost.alt}
+          </div>
+        `;
+        if (p2PhotoCredit) {
+          p2PhotoCredit.innerHTML = `Photo: <a href="${state.p2CurrentPost.pageUrl}" target="_blank" rel="noopener noreferrer" class="underline hover:text-white">${state.p2CurrentPost.author}</a> / Pexels`;
+        }
+
+        // Practice mode: phrase bank visible | Exam mode: hidden behind Help button
+        if (state.mode === 'practice') {
+          btnP2Help.classList.add('hidden');
+          p2HelpPanel.classList.remove('hidden');
+          p2HelpIdeas.classList.add('hidden');
+        } else {
+          btnP2Help.classList.remove('hidden');
+          p2HelpPanel.classList.add('hidden');
+          p2HelpIdeas.classList.remove('hidden');
+        }
+
+        p2MicErrorBanner.classList.add('hidden');
+        resetPart2RecorderUI();
+        showScreen('recording', 'p2-post-handle');
+        announce('Describe the post for 1 minute.');
+      } else if (m.part === 3) {
+        part3Studio.classList.remove('hidden');
+        part3Studio.classList.add('flex');
+        recordingProgressPill.classList.remove('hidden');
+
+        // Clear previous mission recordings from memory
+        state.missionRecordings.forEach(r => URL.revokeObjectURL(r.url));
+        state.missionRecordings = [];
+
+        if (!state.p3CurrentSituation) {
+          state.p3CurrentSituation = pickRandomPart3Situation();
+        }
+        renderPart3SituationUI(state.p3CurrentSituation);
+        state.p3Index = 0;
+
+        // Practice mode: phrase bank visible | Exam mode: hidden behind Help button
+        if (state.mode === 'practice') {
+          btnP3Help.classList.add('hidden');
+          p3HelpPanel.classList.remove('hidden');
+          p3HelpPanel.classList.add('grid');
+        } else {
+          btnP3Help.classList.remove('hidden');
+          p3HelpPanel.classList.add('hidden');
+          p3HelpPanel.classList.remove('grid');
+        }
+
+        p3MicErrorBanner.classList.add('hidden');
+        showScreen('recording', 'p3-sam-line');
+        loadPart3Turn();
+      } else if (m.part === 4) {
+        part4Studio.classList.remove('hidden');
+        part4Studio.classList.add('flex');
+        recordingProgressPill.classList.remove('hidden');
+
+        // Clear previous mission recordings from memory
+        state.missionRecordings.forEach(r => URL.revokeObjectURL(r.url));
+        state.missionRecordings = [];
+
+        if (!state.p3CurrentSituation) {
+          state.p3CurrentSituation = pickRandomPart3Situation();
+        }
+        const sitId = state.p3CurrentSituation.id;
+        state.p4Questions = PART4_QUESTIONS_BY_SITUATION[sitId] || PART4_QUESTIONS_BY_SITUATION.leo_phone;
+        state.p4Index = 0;
+
+        // Practice mode: phrase bank visible | Exam mode: hidden behind Help button
+        if (state.mode === 'practice') {
+          btnP4Help.classList.add('hidden');
+          p4HelpPanel.classList.remove('hidden');
+        } else {
+          btnP4Help.classList.remove('hidden');
+          p4HelpPanel.classList.add('hidden');
+        }
+
+        p4MicErrorBanner.classList.add('hidden');
+        showScreen('recording', 'p4-question-text');
+        loadPart4Question();
+      } else {
+        genericRecordingStudio.classList.remove('hidden');
+        genericRecordingStudio.classList.add('flex');
+        recordingProgressPill.classList.add('hidden');
+        recordingMissionSubtitle.textContent = `Part ${m.part}: ${m.title}`;
+        showScreen('recording', 'recording-heading');
+        announce(`Recording studio ready for Part ${m.part}: ${m.title}`);
+      }
+    }
+
+    function renderCheckRecordings() {
+      checkRecordingsList.innerHTML = '';
+      if (!state.missionRecordings.length) {
+        const empty = document.createElement('p');
+        empty.className = 'text-sm text-slate-400 bg-slate-800/70 border border-dashed border-slate-600 rounded-2xl p-4 text-center';
+        empty.textContent = 'No recordings saved for this mission. You can still complete your self-check below!';
+        checkRecordingsList.appendChild(empty);
+        return;
+      }
+
+      const sorted = [...state.missionRecordings].sort((a, b) => a.index - b.index);
+      sorted.forEach(rec => {
+        const item = document.createElement('div');
+        item.className = 'bg-slate-800 border border-slate-700 rounded-2xl p-3.5 flex flex-col gap-2';
+        item.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">${rec.label}</span>
+          </div>
+          <p class="text-sm font-medium text-slate-200">${rec.question}</p>
+          <audio controls src="${rec.url}" class="w-full h-9"></audio>
+        `;
+        checkRecordingsList.appendChild(item);
+      });
+    }
+
+    function renderCheckCriteria() {
+      checkCriteriaContainer.innerHTML = '';
+      state.currentCheckAnswers = {};
+
+      const activeCriteria = getActiveCriteria();
+      // Group criteria by category
+      const categories = [...new Set(activeCriteria.map(c => c.category))];
+
+      categories.forEach(cat => {
+        const groupEl = document.createElement('div');
+        groupEl.className = 'flex flex-col gap-3';
+
+        const heading = document.createElement('h3');
+        heading.className = 'text-xs font-extrabold uppercase tracking-wider text-yellow-300 border-b border-slate-700 pb-1.5';
+        heading.textContent = cat;
+        groupEl.appendChild(heading);
+
+        activeCriteria.filter(c => c.category === cat).forEach(criterion => {
+          const row = document.createElement('div');
+          row.className = 'bg-slate-800/80 border border-slate-700 rounded-2xl p-3.5 flex flex-col gap-3';
+
+          const text = document.createElement('p');
+          text.className = 'text-sm sm:text-base font-semibold text-white leading-snug';
+          text.textContent = criterion.text;
+          row.appendChild(text);
+
+          const btnGroup = document.createElement('div');
+          btnGroup.className = 'grid grid-cols-3 gap-2';
+          btnGroup.setAttribute('role', 'group');
+          btnGroup.setAttribute('aria-label', criterion.text);
+
+          const options = [
+            { value: 'yes', label: 'Yes', cls: 'opt-yes' },
+            { value: 'abit', label: 'A bit', cls: 'opt-abit' },
+            { value: 'notyet', label: 'Not yet', cls: 'opt-notyet' }
+          ];
+
+          options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.setAttribute('aria-pressed', 'false');
+            btn.className = `check-opt-btn ${opt.cls} btn-pop py-2 px-2 rounded-xl bg-slate-900 hover:bg-slate-700 border-2 border-slate-600 text-xs sm:text-sm font-extrabold text-white transition-all cursor-pointer`;
+            btn.textContent = opt.label;
+
+            btn.addEventListener('click', () => {
+              state.currentCheckAnswers[criterion.id] = opt.value;
+              checkErrorMsg.classList.add('hidden');
+              Array.from(btnGroup.children).forEach(b => b.setAttribute('aria-pressed', 'false'));
+              btn.setAttribute('aria-pressed', 'true');
+            });
+
+            btnGroup.appendChild(btn);
+          });
+
+          row.appendChild(btnGroup);
+          groupEl.appendChild(row);
+        });
+
+        checkCriteriaContainer.appendChild(groupEl);
+      });
+    }
+
+    function openCheckScreen() {
+      const m = MISSIONS[state.currentMissionIndex];
+      checkModeBadge.textContent = state.mode === 'exam'
+        ? `Exam mode • Part ${m.part} of 4`
+        : `Practice mode • Part ${m.part}`;
+      checkMissionSubtitle.textContent = `Part ${m.part}: ${m.title}`;
+
+      if (state.mode === 'practice') {
+        btnAfterCheck.textContent = 'Choose another mission →';
+      } else if (state.currentMissionIndex < MISSIONS.length - 1) {
+        btnAfterCheck.textContent = `Next: Part ${m.part + 1} →`;
+      } else {
+        btnAfterCheck.textContent = 'See Results →';
+      }
+
+      // Reset self-check UI
+      checkErrorMsg.classList.add('hidden');
+      communityReactionCard.classList.add('hidden');
+      modelAnswerBox.classList.add('hidden');
+      btnConfirmCheck.disabled = false;
+      btnConfirmCheck.classList.remove('opacity-60', 'cursor-not-allowed');
+
+      renderCheckRecordings();
+      renderCheckCriteria();
+
+      showScreen('check', 'check-heading');
+      announce(`Self-check screen for Part ${m.part}: ${m.title}`);
+    }
+
+    function pickThreeComments() {
+      const activeCriteria = getActiveCriteria();
+      const notYetItems = activeCriteria.filter(c => state.currentCheckAnswers[c.id] === 'notyet');
+      const abitItems = activeCriteria.filter(c => state.currentCheckAnswers[c.id] === 'abit');
+      const yesItems = activeCriteria.filter(c => state.currentCheckAnswers[c.id] === 'yes');
+      const pool = [];
+      notYetItems.forEach(c => pool.push({ text: c.notYetTip, badge: 'Tip', badgeCls: 'text-rose-300 bg-rose-950 border-rose-500/50' }));
+      abitItems.forEach(c => pool.push({ text: c.abitComment, badge: 'Level up', badgeCls: 'text-yellow-300 bg-amber-950 border-amber-500/50' }));
+      yesItems.forEach(c => pool.push({ text: c.yesComment, badge: 'Fire', badgeCls: 'text-emerald-300 bg-emerald-950 border-emerald-500/50' }));
+
+      // Shuffle pool slightly within priority order by picking up to 3 balanced comments
+      const selected = [];
+      if (notYetItems.length > 0) selected.push(pool.find(p => p.badge === 'Tip'));
+      if (abitItems.length > 0 && selected.length < 3) selected.push(pool.find(p => p.badge === 'Level up'));
+      if (yesItems.length > 0 && selected.length < 3) selected.push(pool.find(p => p.badge === 'Fire'));
+
+      for (const item of pool) {
+        if (selected.length >= 3) break;
+        if (!selected.includes(item)) selected.push(item);
+      }
+
+      // Attach random fan profiles
+      const shuffledFans = [...FAKE_FANS].sort(() => Math.random() - 0.5);
+      return selected.slice(0, 3).map((comment, idx) => ({
+        ...comment,
+        fan: shuffledFans[idx % shuffledFans.length]
+      }));
+    }
+
+    function handleConfirmCheck() {
+      const activeCriteria = getActiveCriteria();
+      const answeredCount = Object.keys(state.currentCheckAnswers).length;
+      if (answeredCount < activeCriteria.length) {
+        checkErrorMsg.classList.remove('hidden');
+        checkErrorMsg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        announce('Please answer all sentences before seeing your fan reaction.');
+        return;
+      }
+
+      checkErrorMsg.classList.add('hidden');
+
+      // Count answers & save "Not yet" criteria in session memory for Results screen
+      let yesCount = 0;
+      let abitCount = 0;
+      const m = MISSIONS[state.currentMissionIndex];
+
+      activeCriteria.forEach(c => {
+        const ans = state.currentCheckAnswers[c.id];
+        if (ans === 'yes') yesCount += 1;
+        if (ans === 'abit') abitCount += 1;
+        if (ans === 'notyet') {
+          const exists = state.notYetCriteria.some(item => item.id === c.id && item.part === m.part);
+          if (!exists) {
+            state.notYetCriteria.push({
+              id: c.id,
+              part: m.part,
+              category: c.category,
+              text: c.text,
+              tip: c.notYetTip
+            });
+          }
+        }
+      });
+
+      // Reward: more "Yes" = more likes & followers, but always earn something
+      const likesEarned = 15 + (yesCount * 20) + (abitCount * 10);
+      const followersEarned = 5 + (yesCount * 10) + (abitCount * 5);
+
+      state.followers += followersEarned;
+      updateHeader();
+
+      reactionLikes.textContent = `+${likesEarned} ❤️`;
+      reactionFollowers.textContent = `+${followersEarned} 👥`;
+
+      // Render 3 dynamic fan comments
+      const comments = pickThreeComments();
+      reactionCommentsList.innerHTML = '';
+      comments.forEach(c => {
+        const card = document.createElement('div');
+        card.className = 'bg-slate-800 border border-slate-700 rounded-2xl p-3.5 flex items-start gap-3';
+        card.innerHTML = `
+          <div class="w-10 h-10 rounded-full bg-slate-900 border border-slate-600 flex items-center justify-center text-xl shrink-0" aria-hidden="true">
+            ${c.fan.avatar}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 mb-0.5 flex-wrap">
+              <span class="text-sm font-extrabold text-white">${c.fan.handle}</span>
+              <span class="text-[11px] font-bold border px-2 py-0.5 rounded-full ${c.badgeCls}">${c.badge}</span>
+            </div>
+            <p class="text-sm text-slate-200 leading-snug">${c.text}</p>
+          </div>
+        `;
+        reactionCommentsList.appendChild(card);
+      });
+
+      communityReactionCard.classList.remove('hidden');
+      btnConfirmCheck.disabled = true;
+      btnConfirmCheck.classList.add('opacity-60', 'cursor-not-allowed');
+      communityReactionCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      announce(`Community reaction unlocked! You earned ${likesEarned} likes and ${followersEarned} new followers.`);
+    }
+
+    function openResultsScreen() {
+      // 1. Followers & level
+      const followers = state.followers;
+      resultsFollowers.textContent = `${followers} 👥`;
+
+      let levelText = 'Newbie 🌱';
+      let encouragement = 'Great first run! Keep speaking in full sentences and your audience will grow fast.';
+      if (followers >= 250) {
+        levelText = 'Influencer 👑';
+        encouragement = 'Incredible B1 energy! Your channel is officially on fire.';
+      } else if (followers >= 150) {
+        levelText = 'Rising Star ⭐';
+        encouragement = 'Strong progress! Add a few more examples and linking words to reach Influencer.';
+      }
+      resultsLevelBadge.textContent = levelText;
+      resultsLevelEncouragement.textContent = encouragement;
+
+      // 2. Exam Pro badge (Exam mode without Help in any part)
+      const earnedExamPro = (
+        state.mode === 'exam' &&
+        !state.usedHelp &&
+        !state.p3UsedHelp &&
+        !state.p4UsedHelp
+      );
+      if (earnedExamPro) {
+        resultsBadgeCard.classList.remove('border-slate-800');
+        resultsBadgeCard.classList.add('border-yellow-300');
+        resultsBadgeStatus.textContent = 'Exam Pro 🏆';
+        resultsBadgeStatus.className = 'text-2xl sm:text-3xl font-extrabold text-yellow-300';
+      } else {
+        resultsBadgeCard.classList.remove('border-yellow-300');
+        resultsBadgeCard.classList.add('border-slate-800');
+        resultsBadgeStatus.textContent = 'Next time, try the exam without Help to earn the Exam Pro badge!';
+        resultsBadgeStatus.className = 'text-sm sm:text-base font-semibold text-slate-200';
+      }
+
+      // 3. Tips for next time grouped by criterion (deduplicated)
+      const orderedCategories = [
+        'Grammar and Vocabulary',
+        'Discourse Management',
+        'Pronunciation',
+        'Interactive Communication'
+      ];
+
+      resultsTipsContainer.innerHTML = '';
+      if (!state.notYetCriteria || state.notYetCriteria.length === 0) {
+        const emptyBox = document.createElement('div');
+        emptyBox.className = 'bg-emerald-950/60 border border-emerald-500/60 rounded-2xl p-4 text-center text-emerald-200 font-bold';
+        emptyBox.textContent = "Amazing! You didn't mark anything as Not yet. 🔥";
+        resultsTipsContainer.appendChild(emptyBox);
+      } else {
+        orderedCategories.forEach(category => {
+          const items = state.notYetCriteria.filter(item => item.category === category);
+          if (items.length === 0) return;
+
+          // Deduplicate by criterion id + tip
+          const uniqueItems = [];
+          const seen = new Set();
+          items.forEach(item => {
+            const key = `${item.id}|${item.tip}`;
+            if (!seen.has(key)) {
+              seen.add(key);
+              uniqueItems.push(item);
+            }
+          });
+
+          const group = document.createElement('div');
+          group.className = 'bg-slate-800/80 border border-slate-700 rounded-2xl p-4 flex flex-col gap-2';
+
+          const title = document.createElement('h3');
+          title.className = 'text-xs font-extrabold uppercase tracking-wider text-yellow-300';
+          title.textContent = category;
+          group.appendChild(title);
+
+          const ul = document.createElement('ul');
+          ul.className = 'list-disc list-inside space-y-1.5 text-sm text-slate-100 font-medium';
+          uniqueItems.forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = item.tip;
+            ul.appendChild(li);
+          });
+          group.appendChild(ul);
+          resultsTipsContainer.appendChild(group);
+        });
+      }
+
+      showScreen('results', 'results-heading');
+      announce('Results ready! Check your followers, badge, and tips for next time.');
+    }
+
+    function resetRunState() {
+      stopSpeech();
+      stopRecordingIfActive();
+      state.followers = 0;
+      state.usedHelp = false;
+      state.p3UsedHelp = false;
+      state.notYetCriteria = [];
+      state.currentCheckAnswers = {};
+      state.p1Questions = [];
+      state.p1Index = 0;
+      state.p1ShowingBackup = false;
+      state.p2CurrentPost = null;
+      state.p3Index = 0;
+      state.p3CurrentSituation = null;
+      state.p4UsedHelp = false;
+      state.p4Questions = [];
+      state.p4Index = 0;
+      state.missionRecordings.forEach(r => URL.revokeObjectURL(r.url));
+      state.missionRecordings = [];
+      updateHeader();
+    }
+
+    // =========================================================
+    // 9. EVENT LISTENERS
+    // =========================================================
+    // Examiner voice selector & test button
+    voiceSelect.addEventListener('change', () => {
+      state.selectedVoiceURI = voiceSelect.value;
+      const selectedOption = voiceSelect.options[voiceSelect.selectedIndex];
+      announce(`Examiner voice changed to ${selectedOption ? selectedOption.textContent : 'selected voice'}`);
+    });
+
+    btnTestVoice.addEventListener('click', () => {
+      speakText('Hello! Welcome to the Go Viral B1 Speaking Challenge. Are you ready to start?');
+    });
+
+    // Live username preview in header
+    usernameInput.addEventListener('input', () => {
+      const val = usernameInput.value.trim().replace(/^@+/, '');
+      state.username = val;
+      if (val) usernameError.classList.add('hidden');
+      updateHeader();
+    });
+
+    // Avatar selection
+    avatarButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        avatarButtons.forEach(b => b.setAttribute('aria-checked', 'false'));
+        btn.setAttribute('aria-checked', 'true');
+        state.avatar = btn.dataset.emoji;
+        updateHeader();
+        announce(`Avatar changed to ${btn.getAttribute('aria-label')}`);
+      });
+    });
+
+    // Mode buttons on Start screen
+    document.getElementById('btn-exam-mode').addEventListener('click', () => {
+      if (!validateUsername()) return;
+      state.mode = 'exam';
+      state.currentMissionIndex = 0;
+      practicePicker.classList.add('hidden');
+      openMissionScreen();
+    });
+
+    document.getElementById('btn-practice-mode').addEventListener('click', () => {
+      if (!validateUsername()) return;
+      state.mode = 'practice';
+      renderPracticeMissionButtons();
+      practicePicker.classList.remove('hidden');
+      practicePicker.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      announce('Pick a mission to practise.');
+    });
+
+    document.getElementById('btn-close-picker').addEventListener('click', () => {
+      practicePicker.classList.add('hidden');
+    });
+
+    // Screen 2 -> Screen 3
+    document.getElementById('btn-back-to-start-2').addEventListener('click', () => {
+      showScreen('start', 'start-heading');
+    });
+    document.getElementById('btn-go-record').addEventListener('click', openRecordingScreen);
+    document.getElementById('btn-p2-repeat-intro').addEventListener('click', () => {
+      speakText('Here is your post. Please tell us what you can see in the picture.');
+    });
+    document.getElementById('btn-p3-repeat-intro').addEventListener('click', () => {
+      speakText(getActivePart3Situation().examiner);
+    });
+    document.getElementById('btn-p4-repeat-intro').addEventListener('click', () => {
+      speakText("Now let's talk about your opinions.");
+    });
+
+    // Part 1 Studio buttons
+    document.getElementById('btn-repeat-question').addEventListener('click', () => {
+      const qObj = state.p1Questions[state.p1Index];
+      const textToRead = state.p1ShowingBackup ? qObj.backup : qObj.question;
+      speakText(textToRead);
+    });
+
+    document.getElementById('btn-easier-question').addEventListener('click', () => {
+      const qObj = state.p1Questions[state.p1Index];
+      state.p1ShowingBackup = true;
+      p1QuestionText.textContent = qObj.backup;
+      p1BackupIndicator.classList.remove('hidden');
+      speakText(qObj.backup);
+      announce(`Easier question: ${qObj.backup}`);
+    });
+
+    btnToggleRecord.addEventListener('click', () => {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        stopRecordingIfActive();
+      } else {
+        startRecording();
+      }
+    });
+
+    document.getElementById('btn-p1-back-mission').addEventListener('click', () => {
+      openMissionScreen();
+    });
+
+    btnP1NextQuestion.addEventListener('click', () => {
+      stopSpeech();
+      stopRecordingIfActive();
+      if (state.p1Index < state.p1Questions.length - 1) {
+        state.p1Index += 1;
+        loadPart1Question();
+      } else {
+        openCheckScreen();
+      }
+    });
+
+    // Part 2 Studio buttons
+    btnP2Help.addEventListener('click', () => {
+      state.usedHelp = true; // Tracked for future "Exam Pro" badge (no follower penalty)
+      p2HelpPanel.classList.toggle('hidden');
+      const isOpen = !p2HelpPanel.classList.contains('hidden');
+      announce(isOpen ? 'Help opened with ideas and useful phrases.' : 'Help hidden.');
+    });
+
+    btnP2ToggleRecord.addEventListener('click', () => {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        stopRecordingIfActive();
+      } else {
+        startPart2Recording();
+      }
+    });
+
+    document.getElementById('btn-p2-back-mission').addEventListener('click', openMissionScreen);
+    document.getElementById('btn-p2-finish').addEventListener('click', () => {
+      stopSpeech();
+      stopRecordingIfActive();
+      openCheckScreen();
+    });
+
+    // Part 3 Studio buttons
+    document.getElementById('btn-p3-repeat-turn').addEventListener('click', () => {
+      speakText(getActivePart3Situation().turns[state.p3Index], 'sam');
+    });
+
+    btnP3Help.addEventListener('click', () => {
+      state.p3UsedHelp = true; // Tracked for future "Exam Pro" badge (no follower penalty)
+      p3HelpPanel.classList.toggle('hidden');
+      p3HelpPanel.classList.toggle('grid');
+      const isOpen = !p3HelpPanel.classList.contains('hidden');
+      announce(isOpen ? 'Collab help opened.' : 'Collab help hidden.');
+    });
+
+    btnP3ToggleRecord.addEventListener('click', () => {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        stopRecordingIfActive();
+      } else {
+        startPart3Recording();
+      }
+    });
+
+    document.getElementById('btn-p3-back-mission').addEventListener('click', openMissionScreen);
+
+    btnP3NextTurn.addEventListener('click', () => {
+      stopSpeech();
+      stopRecordingIfActive();
+      const totalTurns = getActivePart3Situation().turns.length;
+      if (state.p3Index < totalTurns - 1) {
+        state.p3Index += 1;
+        loadPart3Turn();
+      } else {
+        openCheckScreen();
+      }
+    });
+
+    // Part 4 Studio buttons
+    document.getElementById('btn-p4-repeat-question').addEventListener('click', () => {
+      const qObj = state.p4Questions[state.p4Index];
+      if (qObj) speakText(qObj.question);
+    });
+
+    btnP4Help.addEventListener('click', () => {
+      state.p4UsedHelp = true; // Tracked for future "Exam Pro" badge (no follower penalty)
+      p4HelpPanel.classList.toggle('hidden');
+      const isOpen = !p4HelpPanel.classList.contains('hidden');
+      announce(isOpen ? 'Opinion phrases opened.' : 'Opinion phrases hidden.');
+    });
+
+    btnP4ToggleRecord.addEventListener('click', () => {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        stopRecordingIfActive();
+      } else {
+        startPart4Recording();
+      }
+    });
+
+    document.getElementById('btn-p4-back-mission').addEventListener('click', openMissionScreen);
+
+    btnP4NextQuestion.addEventListener('click', () => {
+      stopSpeech();
+      stopRecordingIfActive();
+      if (state.p4Index < state.p4Questions.length - 1) {
+        state.p4Index += 1;
+        loadPart4Question();
+      } else {
+        openCheckScreen();
+      }
+    });
+
+    // Generic studio buttons (Fallback)
+    document.getElementById('btn-back-to-mission').addEventListener('click', openMissionScreen);
+    document.getElementById('btn-go-check').addEventListener('click', openCheckScreen);
+
+    // Screen 4 buttons
+    btnConfirmCheck.addEventListener('click', handleConfirmCheck);
+
+    btnListenModel.addEventListener('click', () => {
+      const m = MISSIONS[state.currentMissionIndex];
+      if (m && m.part === 2 && state.p2CurrentPost) {
+        modelAnswerQuestion.textContent = `Post description: "${state.p2CurrentPost.caption}"`;
+        modelAnswerText.textContent = state.p2CurrentPost.modelAnswer;
+        modelAnswerBox.classList.remove('hidden');
+        speakText(state.p2CurrentPost.modelAnswer);
+        announce(`Model answer: ${state.p2CurrentPost.modelAnswer}`);
+        return;
+      }
+
+      if (m && m.part === 3) {
+        const situation = getActivePart3Situation();
+        modelAnswerQuestion.textContent = `Model conversation (${situation.subtitle})`;
+        modelAnswerText.textContent = situation.modelConversation;
+        modelAnswerBox.classList.remove('hidden');
+        speakText(situation.modelConversation, 'sam');
+        announce('Model conversation displayed and read aloud.');
+        return;
+      }
+
+      if (m && m.part === 4) {
+        const pool = (state.p4Questions && state.p4Questions.length > 0)
+          ? state.p4Questions
+          : PART4_QUESTIONS_BY_SITUATION.leo_phone;
+        const qObj = pool[Math.floor(Math.random() * pool.length)];
+        modelAnswerQuestion.textContent = `Question: "${qObj.question}"`;
+        modelAnswerText.textContent = qObj.modelAnswer;
+        modelAnswerBox.classList.remove('hidden');
+        speakText(qObj.modelAnswer);
+        announce(`Model answer: ${qObj.modelAnswer}`);
+        return;
+      }
+
+      // Default / Part 1: Pick a question from the current mission, or fallback to first Part 1 question
+      const qObj = (state.p1Questions && state.p1Questions.length > 0)
+        ? state.p1Questions[Math.floor(Math.random() * state.p1Questions.length)]
+        : PART1_QUESTIONS[0];
+
+      modelAnswerQuestion.textContent = `Question: "${qObj.question}"`;
+      modelAnswerText.textContent = qObj.modelAnswer;
+      modelAnswerBox.classList.remove('hidden');
+      speakText(qObj.modelAnswer);
+      announce(`Model answer: ${qObj.modelAnswer}`);
+    });
+
+    document.getElementById('btn-back-to-recording').addEventListener('click', openRecordingScreen);
+
+    btnAfterCheck.addEventListener('click', () => {
+      if (state.mode === 'practice') {
+        renderPracticeMissionButtons();
+        practicePicker.classList.remove('hidden');
+        showScreen('start', 'practice-picker-heading');
+        announce('Returned to mission list. Choose another mission.');
+      } else {
+        if (state.currentMissionIndex < MISSIONS.length - 1) {
+          state.currentMissionIndex += 1;
+          openMissionScreen();
+        } else {
+          openResultsScreen();
+        }
+      }
+    });
+
+    // Results buttons
+    document.getElementById('btn-play-again').addEventListener('click', () => {
+      resetRunState();
+      state.mode = 'exam';
+      state.currentMissionIndex = 0;
+      openMissionScreen();
+    });
+
+    document.getElementById('btn-results-home').addEventListener('click', () => {
+      practicePicker.classList.add('hidden');
+      showScreen('start', 'start-heading');
+    });
+
+    // Initialize header on load
+    updateHeader();
+  </script>
+</body>
+</html>
