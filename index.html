@@ -350,28 +350,39 @@
         </div>
 
         <!-- Part 2: Phrase Bank Box (shown on Screen 2 for Part 2) -->
-        <div id="mission-p2-phrases-box" class="hidden bg-slate-800 border-2 border-cyan-500/60 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
-          <div class="flex items-center justify-between gap-2">
+        <div id="mission-p2-phrases-box" class="hidden flex flex-col gap-4">
+          <div class="bg-slate-800 border-2 border-pink-500/60 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-extrabold uppercase tracking-wider text-yellow-300 flex items-center gap-2">
+                <span aria-hidden="true">🎧</span> Examiner says
+              </h2>
+              <button
+                id="btn-p2-repeat-intro"
+                type="button"
+                class="btn-pop text-xs font-bold bg-violet-600 hover:bg-violet-500 border border-violet-400 text-white px-2.5 py-1 rounded-xl cursor-pointer"
+              >
+                🔊 Repeat
+              </button>
+            </div>
+            <p class="text-sm sm:text-base text-slate-100 font-medium leading-relaxed">
+              Here is your post. Please tell us what you can see in the picture.
+            </p>
+          </div>
+
+          <div class="bg-slate-800 border-2 border-cyan-500/60 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
             <h2 class="text-sm font-extrabold uppercase tracking-wider text-yellow-300 flex items-center gap-2">
               <span aria-hidden="true">💬</span> Useful phrases to describe a post
             </h2>
-            <button
-              id="btn-p2-repeat-intro"
-              type="button"
-              class="btn-pop text-xs font-bold bg-violet-600 hover:bg-violet-500 border border-violet-400 text-white px-2.5 py-1 rounded-xl cursor-pointer"
-            >
-              🔊 Repeat
-            </button>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-slate-100 font-medium">
+              <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"In this picture I can see..."</li>
+              <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"In the foreground / background..."</li>
+              <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"On the left / On the right..."</li>
+              <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"It looks like..."</li>
+              <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"They might be..."</li>
+              <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"I think they're... because..."</li>
+              <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 sm:col-span-2">"I don't know the word, but it's a kind of... / something you use to..."</li>
+            </ul>
           </div>
-          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-slate-100 font-medium">
-            <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"In this picture I can see..."</li>
-            <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"In the foreground / background..."</li>
-            <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"On the left / On the right..."</li>
-            <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"It looks like..."</li>
-            <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"They might be..."</li>
-            <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">"I think they're... because..."</li>
-            <li class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 sm:col-span-2">"I don't know the word, but it's a kind of... / something you use to..."</li>
-          </ul>
         </div>
 
         <!-- Part 3: Preparation Box (Situation + 6 Options + 4 Phrase Groups) -->
@@ -909,6 +920,48 @@
           </div>
         </div>
 
+        <!-- Agree / Disagree choice for Sam's reaction (turns 1, 2, 3) -->
+        <div id="p3-agree-box" class="bg-slate-800/80 border-2 border-cyan-500/50 rounded-2xl p-4 flex flex-col gap-3">
+          <p class="text-sm sm:text-base font-extrabold text-white text-center">
+            Did you agree with Sam?
+          </p>
+          <div class="grid grid-cols-2 gap-3" role="group" aria-label="Did you agree with Sam?">
+            <button
+              id="btn-p3-agree"
+              type="button"
+              aria-pressed="false"
+              class="check-opt-btn opt-yes btn-pop py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-700 border-2 border-slate-600 text-white font-extrabold text-sm sm:text-base transition-all cursor-pointer"
+            >
+              👍 I agreed
+            </button>
+            <button
+              id="btn-p3-disagree"
+              type="button"
+              aria-pressed="false"
+              class="check-opt-btn opt-notyet btn-pop py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-700 border-2 border-slate-600 text-white font-extrabold text-sm sm:text-base transition-all cursor-pointer"
+            >
+              👎 I disagreed
+            </button>
+          </div>
+        </div>
+
+        <!-- Turn 4: Choose one option for Sam's final reply -->
+        <div id="p3-choose-box" class="hidden bg-slate-800/80 border-2 border-cyan-500/50 rounded-2xl p-4 flex flex-col gap-3">
+          <p class="text-sm sm:text-base font-extrabold text-white text-center">
+            Which one did you choose?
+          </p>
+          <div id="p3-choose-options-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" role="group" aria-label="Which one did you choose?">
+            <!-- Populated by JS -->
+          </div>
+          <div id="p3-final-reaction-card" class="hidden bg-gradient-to-br from-indigo-900/90 to-slate-900 border-2 border-emerald-400/70 rounded-2xl p-4 flex items-start gap-3">
+            <span class="w-9 h-9 rounded-full bg-cyan-600 border-2 border-cyan-300 flex items-center justify-center text-xl shrink-0" aria-hidden="true">🧑</span>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-extrabold uppercase tracking-wider text-cyan-200 mb-0.5">Sam</p>
+              <p id="p3-final-reaction-text" class="text-sm sm:text-base font-bold text-white leading-snug"></p>
+            </div>
+          </div>
+        </div>
+
         <!-- Bottom Navigation -->
         <div class="flex flex-col sm:flex-row gap-3 w-full">
           <button
@@ -1200,6 +1253,7 @@
         </div>
 
         <div id="model-answer-box" class="hidden bg-slate-800 border-2 border-slate-700 rounded-2xl p-4 flex flex-col gap-2">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-yellow-300">📝 Transcript</p>
           <p id="model-answer-question" class="text-xs font-extrabold uppercase tracking-wider text-cyan-300"></p>
           <p id="model-answer-text" class="text-base sm:text-lg text-white font-medium leading-relaxed whitespace-pre-line"></p>
         </div>
@@ -1387,18 +1441,18 @@
         subtitle: 'Collab for Leo',
         examiner: 'Your friend Leo spends too much time on his phone. Here are some activities he could try instead. Talk together about the different activities and decide which one is the best for him.',
         options: [
-          { emoji: '⚽', label: 'join a sports team', shortLabel: 'sports team' },
-          { emoji: '🍳', label: 'learn to cook', shortLabel: 'learn to cook' },
-          { emoji: '📚', label: 'read books', shortLabel: 'read books' },
-          { emoji: '🎲', label: 'play board games', shortLabel: 'board games' },
-          { emoji: '🐶', label: 'volunteer at an animal shelter', shortLabel: 'animal shelter' },
-          { emoji: '🥾', label: 'go hiking', shortLabel: 'go hiking' }
+          { emoji: '⚽', label: 'join a sports team', finalLabel: 'joining a sports team', shortLabel: 'sports team' },
+          { emoji: '🍳', label: 'learn to cook', finalLabel: 'learning to cook', shortLabel: 'learn to cook' },
+          { emoji: '📚', label: 'read books', finalLabel: 'reading books', shortLabel: 'read books' },
+          { emoji: '🎲', label: 'play board games', finalLabel: 'playing board games', shortLabel: 'board games' },
+          { emoji: '🐶', label: 'volunteer at an animal shelter', finalLabel: 'volunteering at an animal shelter', shortLabel: 'animal shelter' },
+          { emoji: '🥾', label: 'go hiking', finalLabel: 'going hiking', shortLabel: 'go hiking' }
         ],
         turns: [
           "Shall we start with sports? I think joining a sports team is great because he can make new friends. What do you think?",
-          "OK, I see what you mean. For me, cooking can be a bit difficult. What do you think about the animal shelter?",
-          "That's an interesting idea! What about board games? They're fun, but maybe a bit boring for him. Do you agree?",
-          "Good point. So, which one shall we choose for Leo?"
+          "For me, cooking can be a bit difficult. What do you think about the animal shelter?",
+          "What about board games? They're fun, but maybe a bit boring for him. Do you agree?",
+          "So, which one shall we choose for Leo?"
         ],
         modelConversation: [
           "Sam: Shall we start with sports? I think joining a sports team is great because he can make new friends. What do you think?",
@@ -1416,18 +1470,18 @@
         subtitle: 'Collab for the school trip',
         examiner: 'Your class wants to raise money for a school trip. Here are some ideas. Talk together about the different ideas and decide which one is the best.',
         options: [
-          { emoji: '🧁', label: 'bake sale', shortLabel: 'bake sale' },
-          { emoji: '🚗', label: 'car wash', shortLabel: 'car wash' },
-          { emoji: '🎤', label: 'talent show', shortLabel: 'talent show' },
-          { emoji: '👕', label: 'second-hand clothes sale', shortLabel: 'clothes sale' },
-          { emoji: '🚶', label: 'sponsored walk', shortLabel: 'sponsored walk' },
-          { emoji: '🍿', label: 'movie night', shortLabel: 'movie night' }
+          { emoji: '🧁', label: 'bake sale', finalLabel: 'the bake sale', shortLabel: 'bake sale' },
+          { emoji: '🚗', label: 'car wash', finalLabel: 'the car wash', shortLabel: 'car wash' },
+          { emoji: '🎤', label: 'talent show', finalLabel: 'the talent show', shortLabel: 'talent show' },
+          { emoji: '👕', label: 'second-hand clothes sale', finalLabel: 'the second-hand clothes sale', shortLabel: 'clothes sale' },
+          { emoji: '🚶', label: 'sponsored walk', finalLabel: 'the sponsored walk', shortLabel: 'sponsored walk' },
+          { emoji: '🍿', label: 'movie night', finalLabel: 'the movie night', shortLabel: 'movie night' }
         ],
         turns: [
           "Let's start with the bake sale. I think it's a good idea because everybody loves cakes. What do you think?",
-          "OK, I see what you mean. I'm not sure about the car wash, because it's too cold in winter. What about a talent show?",
-          "That's an interesting idea! And the movie night? It's easy to organise, but maybe we won't make much money. What do you think?",
-          "Good point. So, which one shall we choose for our trip?"
+          "I'm not sure about the car wash, because it's too cold in winter. What about a talent show?",
+          "And the movie night? It's easy to organise, but maybe we won't make much money. What do you think?",
+          "So, which one shall we choose for our trip?"
         ],
         modelConversation: [
           "Sam: Let's start with the bake sale. I think it's a good idea because everybody loves cakes. What do you think?",
@@ -1445,18 +1499,18 @@
         subtitle: 'Collab for teenagers',
         examiner: 'Your town wants to create a new place for teenagers. Here are some ideas. Talk together about the different ideas and decide which one is the best.',
         options: [
-          { emoji: '🛹', label: 'skate park', shortLabel: 'skate park' },
-          { emoji: '🎸', label: 'music studio', shortLabel: 'music studio' },
-          { emoji: '🎮', label: 'gaming room', shortLabel: 'gaming room' },
-          { emoji: '🧗', label: 'climbing wall', shortLabel: 'climbing wall' },
-          { emoji: '☕', label: 'café with study tables', shortLabel: 'café & study' },
-          { emoji: '🏀', label: 'outdoor basketball court', shortLabel: 'basketball court' }
+          { emoji: '🛹', label: 'skate park', finalLabel: 'the skate park', shortLabel: 'skate park' },
+          { emoji: '🎸', label: 'music studio', finalLabel: 'the music studio', shortLabel: 'music studio' },
+          { emoji: '🎮', label: 'gaming room', finalLabel: 'the gaming room', shortLabel: 'gaming room' },
+          { emoji: '🧗', label: 'climbing wall', finalLabel: 'the climbing wall', shortLabel: 'climbing wall' },
+          { emoji: '☕', label: 'café with study tables', finalLabel: 'the café with study tables', shortLabel: 'café & study' },
+          { emoji: '🏀', label: 'outdoor basketball court', finalLabel: 'the outdoor basketball court', shortLabel: 'basketball court' }
         ],
         turns: [
           "Shall we start with the skate park? I think it's great because teenagers can do exercise outside. What do you think?",
-          "OK, I see what you mean. I'm not sure about the gaming room, because teenagers already play a lot at home. What about the music studio?",
-          "That's an interesting idea! And the café with study tables? It's useful, but maybe a bit boring. Do you agree?",
-          "Good point. So, which one shall we choose for our town?"
+          "I'm not sure about the gaming room, because teenagers already play a lot at home. What about the music studio?",
+          "And the café with study tables? It's useful, but maybe a bit boring. Do you agree?",
+          "So, which one shall we choose for our town?"
         ],
         modelConversation: [
           "Sam: Shall we start with the skate park? I think it's great because teenagers can do exercise outside. What do you think?",
@@ -1689,6 +1743,8 @@
       p3Index: 0,
       p3UsedHelp: false,
       p3CurrentSituation: null,
+      p3Choices: {}, // { turnIndex: 'agree' | 'disagree' }
+      p3ChosenOption: null, // option index chosen in turn 4
       // Part 4 session state
       p4Questions: [],
       p4Index: 0,
@@ -1807,6 +1863,13 @@
     const btnP3ToggleRecord = document.getElementById('btn-p3-toggle-record');
     const p3PlaybackBox = document.getElementById('p3-playback-box');
     const p3AudioPlayback = document.getElementById('p3-audio-playback');
+    const p3AgreeBox = document.getElementById('p3-agree-box');
+    const btnP3Agree = document.getElementById('btn-p3-agree');
+    const btnP3Disagree = document.getElementById('btn-p3-disagree');
+    const p3ChooseBox = document.getElementById('p3-choose-box');
+    const p3ChooseOptionsGrid = document.getElementById('p3-choose-options-grid');
+    const p3FinalReactionCard = document.getElementById('p3-final-reaction-card');
+    const p3FinalReactionText = document.getElementById('p3-final-reaction-text');
     const btnP3NextTurn = document.getElementById('btn-p3-next-turn');
 
     // Part 4 Studio elements
@@ -2343,11 +2406,10 @@
 
             const savedUrl = URL.createObjectURL(blob);
             const existingIdx = state.missionRecordings.findIndex(r => r.index === state.p3Index);
-            const activeTurns = getActivePart3Situation().turns;
             const recEntry = {
               index: state.p3Index,
               label: `Turn ${state.p3Index + 1} of 4`,
-              question: activeTurns[state.p3Index],
+              question: getPart3SamLine(state.p3Index),
               url: savedUrl
             };
             if (existingIdx >= 0) {
@@ -2531,6 +2593,89 @@
       return state.p3CurrentSituation;
     }
 
+    function getPart3SamLine(turnIndex) {
+      const situation = getActivePart3Situation();
+      const baseLine = situation.turns[turnIndex];
+      if (turnIndex === 0) return baseLine;
+      const prevChoice = state.p3Choices[turnIndex - 1];
+      if (prevChoice === 'agree') {
+        return `Great, we agree! ${baseLine}`;
+      }
+      if (prevChoice === 'disagree') {
+        return `OK, I see your point. ${baseLine}`;
+      }
+      return baseLine;
+    }
+
+    function getPart3FinalSamReaction(optionIndex) {
+      const situation = getActivePart3Situation();
+      const opt = situation.options[optionIndex];
+      if (!opt) return '';
+      const phrase = opt.finalLabel || opt.label;
+      if (optionIndex === 0) {
+        return `Yes! That was my favourite too. Let's choose ${phrase}!`;
+      }
+      return `OK, you convinced me! Let's choose ${phrase}.`;
+    }
+
+    function renderPart3ChooseOptions() {
+      const situation = getActivePart3Situation();
+      p3ChooseOptionsGrid.innerHTML = '';
+      situation.options.forEach((opt, idx) => {
+        const isSelected = state.p3ChosenOption === idx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        btn.className = `check-opt-btn opt-yes btn-pop p-3 rounded-2xl bg-slate-900 hover:bg-slate-700 border-2 border-slate-600 text-white font-bold text-xs sm:text-sm flex flex-col items-center gap-1 transition-all cursor-pointer`;
+        btn.innerHTML = `<span class="text-2xl" aria-hidden="true">${opt.emoji}</span><span class="text-center leading-tight">${opt.shortLabel}</span>`;
+        btn.addEventListener('click', () => {
+          state.p3ChosenOption = idx;
+          Array.from(p3ChooseOptionsGrid.children).forEach((b, i) => {
+            b.setAttribute('aria-pressed', i === idx ? 'true' : 'false');
+          });
+          const reaction = getPart3FinalSamReaction(idx);
+          p3FinalReactionText.textContent = reaction;
+          p3FinalReactionCard.classList.remove('hidden');
+          updatePart3AgreeUI();
+          speakText(reaction, 'sam');
+          announce(`Sam says: ${reaction}`);
+        });
+        p3ChooseOptionsGrid.appendChild(btn);
+      });
+
+      if (state.p3ChosenOption !== null) {
+        p3FinalReactionText.textContent = getPart3FinalSamReaction(state.p3ChosenOption);
+        p3FinalReactionCard.classList.remove('hidden');
+      } else {
+        p3FinalReactionCard.classList.add('hidden');
+        p3FinalReactionText.textContent = '';
+      }
+    }
+
+    function updatePart3AgreeUI() {
+      const isLastTurn = state.p3Index >= getActivePart3Situation().turns.length - 1;
+      if (isLastTurn) {
+        p3AgreeBox.classList.add('hidden');
+        p3ChooseBox.classList.remove('hidden');
+        const hasOption = state.p3ChosenOption !== null;
+        btnP3NextTurn.disabled = !hasOption;
+        btnP3NextTurn.classList.toggle('opacity-50', !hasOption);
+        btnP3NextTurn.classList.toggle('cursor-not-allowed', !hasOption);
+        return;
+      }
+
+      p3ChooseBox.classList.add('hidden');
+      p3AgreeBox.classList.remove('hidden');
+      const choice = state.p3Choices[state.p3Index] || null;
+      btnP3Agree.setAttribute('aria-pressed', choice === 'agree' ? 'true' : 'false');
+      btnP3Disagree.setAttribute('aria-pressed', choice === 'disagree' ? 'true' : 'false');
+
+      const hasChoice = Boolean(choice);
+      btnP3NextTurn.disabled = !hasChoice;
+      btnP3NextTurn.classList.toggle('opacity-50', !hasChoice);
+      btnP3NextTurn.classList.toggle('cursor-not-allowed', !hasChoice);
+    }
+
     function renderPart3SituationUI(situation) {
       if (p3PrepSituationText) {
         p3PrepSituationText.textContent = situation.examiner;
@@ -2582,10 +2727,14 @@
 
       const situation = getActivePart3Situation();
       const turnNum = state.p3Index + 1;
-      const line = situation.turns[state.p3Index];
+      const line = getPart3SamLine(state.p3Index);
       recordingProgressPill.textContent = `Turn ${turnNum} of 4`;
       p3SamLine.textContent = line;
       btnP3NextTurn.textContent = turnNum < situation.turns.length ? 'Next turn →' : 'Finish & Self-check →';
+      if (turnNum === situation.turns.length) {
+        renderPart3ChooseOptions();
+      }
+      updatePart3AgreeUI();
 
       speakText(line, 'sam');
       announce(`Turn ${turnNum} of 4. Sam says: ${line}`);
@@ -2777,6 +2926,8 @@
         }
         renderPart3SituationUI(state.p3CurrentSituation);
         state.p3Index = 0;
+        state.p3Choices = {};
+        state.p3ChosenOption = null;
 
         // Practice mode: phrase bank visible | Exam mode: hidden behind Help button
         if (state.mode === 'practice') {
@@ -3152,6 +3303,8 @@
       state.p2CurrentPost = null;
       state.p3Index = 0;
       state.p3CurrentSituation = null;
+      state.p3Choices = {};
+      state.p3ChosenOption = null;
       state.p4UsedHelp = false;
       state.p4Questions = [];
       state.p4Index = 0;
@@ -3294,7 +3447,19 @@
 
     // Part 3 Studio buttons
     document.getElementById('btn-p3-repeat-turn').addEventListener('click', () => {
-      speakText(getActivePart3Situation().turns[state.p3Index], 'sam');
+      speakText(getPart3SamLine(state.p3Index), 'sam');
+    });
+
+    btnP3Agree.addEventListener('click', () => {
+      state.p3Choices[state.p3Index] = 'agree';
+      updatePart3AgreeUI();
+      announce('You agreed with Sam.');
+    });
+
+    btnP3Disagree.addEventListener('click', () => {
+      state.p3Choices[state.p3Index] = 'disagree';
+      updatePart3AgreeUI();
+      announce('You disagreed with Sam.');
     });
 
     btnP3Help.addEventListener('click', () => {
@@ -3316,9 +3481,15 @@
     document.getElementById('btn-p3-back-mission').addEventListener('click', openMissionScreen);
 
     btnP3NextTurn.addEventListener('click', () => {
+      const totalTurns = getActivePart3Situation().turns.length;
+      if (state.p3Index < totalTurns - 1 && !state.p3Choices[state.p3Index]) {
+        return;
+      }
+      if (state.p3Index === totalTurns - 1 && state.p3ChosenOption === null) {
+        return;
+      }
       stopSpeech();
       stopRecordingIfActive();
-      const totalTurns = getActivePart3Situation().turns.length;
       if (state.p3Index < totalTurns - 1) {
         state.p3Index += 1;
         loadPart3Turn();
