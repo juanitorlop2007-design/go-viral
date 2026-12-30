@@ -1818,6 +1818,7 @@
     const voiceStatus = document.getElementById('voice-status');
     const p1QuestionText = document.getElementById('p1-question-text');
     const p1BackupIndicator = document.getElementById('p1-backup-indicator');
+    const btnEasierQuestion = document.getElementById('btn-easier-question');
     const micErrorBanner = document.getElementById('mic-error-banner');
     const recDot = document.getElementById('rec-dot');
     const recStatusLabel = document.getElementById('rec-status-label');
@@ -2706,6 +2707,7 @@
       resetRecorderUI();
       state.p1ShowingBackup = false;
       p1BackupIndicator.classList.add('hidden');
+      btnEasierQuestion.innerHTML = '<span aria-hidden="true">💡</span> Easier question';
       micErrorBanner.classList.add('hidden');
 
       const qObj = state.p1Questions[state.p1Index];
@@ -3390,13 +3392,23 @@
       speakText(textToRead);
     });
 
-    document.getElementById('btn-easier-question').addEventListener('click', () => {
+    btnEasierQuestion.addEventListener('click', () => {
       const qObj = state.p1Questions[state.p1Index];
-      state.p1ShowingBackup = true;
-      p1QuestionText.textContent = qObj.backup;
-      p1BackupIndicator.classList.remove('hidden');
-      speakText(qObj.backup);
-      announce(`Easier question: ${qObj.backup}`);
+      if (!state.p1ShowingBackup) {
+        state.p1ShowingBackup = true;
+        p1QuestionText.textContent = qObj.backup;
+        p1BackupIndicator.classList.remove('hidden');
+        btnEasierQuestion.textContent = '↩ Original question';
+        speakText(qObj.backup);
+        announce(`Easier question: ${qObj.backup}`);
+      } else {
+        state.p1ShowingBackup = false;
+        p1QuestionText.textContent = qObj.question;
+        p1BackupIndicator.classList.add('hidden');
+        btnEasierQuestion.innerHTML = '<span aria-hidden="true">💡</span> Easier question';
+        speakText(qObj.question);
+        announce(`Original question: ${qObj.question}`);
+      }
     });
 
     btnToggleRecord.addEventListener('click', () => {
