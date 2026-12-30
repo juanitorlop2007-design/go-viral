@@ -1294,6 +1294,38 @@
         </p>
       </div>
 
+      <!-- Practice Summary Card (for screenshot proof) -->
+      <div class="bg-slate-900 border-2 border-cyan-500/60 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col gap-3">
+        <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+          <span aria-hidden="true">📋</span> Practice summary
+        </h2>
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+          <div class="bg-slate-800/80 border border-slate-700 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <dt class="font-bold text-slate-400">Username</dt>
+            <dd id="summary-username" class="font-extrabold text-white truncate">@new_creator</dd>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <dt class="font-bold text-slate-400">Date</dt>
+            <dd id="summary-date" class="font-extrabold text-white tabular-nums">--/--/---- · --:--</dd>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <dt class="font-bold text-slate-400">Mode</dt>
+            <dd id="summary-mode" class="font-extrabold text-cyan-300">Exam mode</dd>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <dt class="font-bold text-slate-400">Parts completed</dt>
+            <dd id="summary-parts" class="font-extrabold text-yellow-300 tabular-nums">None (0/4)</dd>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 sm:col-span-2">
+            <dt class="font-bold text-slate-400">Help used</dt>
+            <dd id="summary-help" class="font-extrabold text-white">No</dd>
+          </div>
+        </dl>
+        <p class="text-xs text-slate-300 font-medium text-center pt-1">
+          📸 Take a screenshot of this page and upload it to your class platform.
+        </p>
+      </div>
+
       <!-- Followers & Creator Level Card -->
       <div class="bg-slate-900 border-2 border-yellow-300/60 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col gap-3 text-center">
         <p class="text-xs font-extrabold uppercase tracking-wider text-yellow-300">Total Followers &amp; Level</p>
@@ -1753,6 +1785,7 @@
       missionRecordings: [], // array of { label, question, url }
       // Self-check state
       currentCheckAnswers: {}, // { criterionId: 'yes' | 'abit' | 'notyet' }
+      completedParts: [], // array of part numbers (1-4) where self-check was confirmed
       notYetCriteria: [], // saved across the session for Screen 5 (Results)
       // Examiner voice choice remembered during the session
       selectedVoiceURI: ''
@@ -1906,6 +1939,11 @@
     const btnAfterCheck = document.getElementById('btn-after-check');
 
     // Screen 5 (Results) elements
+    const summaryUsername = document.getElementById('summary-username');
+    const summaryDate = document.getElementById('summary-date');
+    const summaryMode = document.getElementById('summary-mode');
+    const summaryParts = document.getElementById('summary-parts');
+    const summaryHelp = document.getElementById('summary-help');
     const resultsFollowers = document.getElementById('results-followers');
     const resultsLevelBadge = document.getElementById('results-level-badge');
     const resultsLevelEncouragement = document.getElementById('results-level-encouragement');
@@ -3145,6 +3183,11 @@
       let abitCount = 0;
       const m = MISSIONS[state.currentMissionIndex];
 
+      if (m && !state.completedParts.includes(m.part)) {
+        state.completedParts.push(m.part);
+        state.completedParts.sort((a, b) => a - b);
+      }
+
       activeCriteria.forEach(c => {
         const ans = state.currentCheckAnswers[c.id];
         if (ans === 'yes') yesCount += 1;
@@ -3202,6 +3245,17 @@
     }
 
     function openResultsScreen() {
+      // 0. Practice summary (for screenshot proof)
+      summaryUsername.textContent = state.username ? `@${state.username}` : '@new_creator';
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      summaryDate.textContent = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} · ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      summaryMode.textContent = state.mode === 'practice' ? 'Practice mode' : 'Exam mode';
+      summaryParts.textContent = state.completedParts.length > 0
+        ? `${state.completedParts.join(', ')} (${state.completedParts.length}/4)`
+        : 'None (0/4)';
+      summaryHelp.textContent = (state.usedHelp || state.p3UsedHelp || state.p4UsedHelp) ? 'Yes' : 'No';
+
       // 1. Followers & level
       const followers = state.followers;
       resultsFollowers.textContent = `${followers} 👥`;
@@ -3297,6 +3351,7 @@
       state.followers = 0;
       state.usedHelp = false;
       state.p3UsedHelp = false;
+      state.completedParts = [];
       state.notYetCriteria = [];
       state.currentCheckAnswers = {};
       state.p1Questions = [];
